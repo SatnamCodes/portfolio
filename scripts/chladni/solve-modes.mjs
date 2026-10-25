@@ -21,9 +21,13 @@
 // (β ≈ 60) stay accurate in double precision; without that the basis cannot be enlarged far enough
 // to converge.
 //
+// Verification. Before writing anything the script checks itself at ν = 0.3 against Leissa's
+// tables and against an independent Legendre-polynomial Ritz solve, and exits non-zero if either
+// disagrees (see scripts/chladni/README.md).
+//
 // Output. public/chladni/modes.json (frequencies, labels, symmetry, quantisation scales) and
-// public/chladni/modes.bin (Int16 mode shapes on a GRID×GRID cell-centred grid, row-major, mass
-// normalised so ∫∫φ² dξdη = 1 before quantisation).
+// public/chladni/modes.bin (Int16 mode shapes on a GRID×GRID cell-centred grid, mass normalised so
+// ∫∫φ² dξdη = 1; only the top-left quadrant is stored, the mode's parity gives the rest).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,17 +42,43 @@ const flag = (name, fallback) => {
 };
 const CHECK_ONLY = args.includes("--check");
 const BASIS = flag("basis", 22); // beam functions per direction (22 × 22 = 484 terms)
-const MODES = flag("modes", 25); // elastic modes shipped
+const MODES = flag("modes", 25); // the first elastic modes, all shipped
+const DRIVEN = flag("driven", 15); // centre-driven resonances the shipped set must reach
 const GRID = flag("grid", 128);
 
 // ---------------------------------------------------------------------------------------------
-// Leissa, "Vibration of Plates", NASA SP-160 (1969), §4.3.6, completely free square plate, ν = 0.3:
-// λ = ωa²√(ρh/D) for the first elastic modes in ascending order. Degenerate pairs (the odd–even
-// symmetry classes of a square) appear twice.
-// See scripts/chladni/README.md for the sources of these figures.
-export const LEISSA_FREE_SQUARE = [
-  13.468, 19.596, 24.27, 34.8, 34.8, 61.093, 61.093, 63.686, 69.27, 77.6, 77.6,
+// Leissa, "Vibration of Plates", NASA SP-160 (1969), §4.3.15 (F-F-F-F), completely free square
+// plate, ν = 0.3, λ = ωa²√(ρh/D), by symmetry class. Tables 4.65 (pp. 104–106) and 4.66 (p. 108),
+// after ref. 4.113. Read from the scanned pages of the NTRS copy (ntrs.nasa.gov, 19700009156).
+// Classes: s/a about the centre lines x = a/2 and y = a/2, then s/a about the diagonals.
+// The symmetric–antisymmetric class (sa) comes in degenerate pairs (x ↔ y).
+export const LEISSA_FREE_SQUARE = {
+  "ss-s": [24.2702, 63.687, 122.4449, 168.4888, 299.9325],
+  "ss-a": [19.5961, 65.368, 117.1093, 161.5049, 293.719],
+  sa: [34.8011, 61.0932, 105.4634, 131.4697],
+  "aa-s": [13.4728, 77.5897, 156.2387, 214.1914, 301.5724],
+  "aa-a": [69.502, 173.6954, 204.6527, 294.9247],
+};
+
+// Table 4.67 (p. 109), the same class as "aa-s" above, ν = 0.3: rigorous lower bounds and Ritz
+// upper bounds [lower, 50 beam-function terms (ref. 4.118), Sigillito's Legendre functions (4.76)].
+export const LEISSA_AA_S_BOUNDS = [
+  [13.201, 13.473, 13.464],
+  [75.735, 77.354, 76.904],
+  [147.71, 153.07, 152.8],
+  [209.46, 214.62, 213.94],
+  [288.72, 299.05, 298.51],
 ];
+
+// Table 4.65 entries that disagree with both of this script's independent bases by more than 2%.
+// They are printed, never edited; the gate accepts them only while the Legendre check disagrees too.
+const DISPUTED = {
+  "ss-a 65.368":
+    "no mode of this class lies between 19.60 and 117.11 in either converged basis; the column's other four entries match to 0.01%",
+  "aa-a 173.6954": "no mode of this class lies between 69.27 and 204.14 in either converged basis",
+  "aa-s 156.2387": "superseded in Leissa's own Table 4.67: upper bounds 153.07 and 152.80",
+};
+const LEGENDRE = flag("legendre", 24); // cross-check basis size per direction
 
 // ---------------------------------------------------------------------------------------------
 // Free-free beam functions.
@@ -120,7 +150,7 @@ function quadrature(panels, order = 10) {
   return { X, W };
 }
 
-function beamTables(n) {
+export function beamTables(n) {
   const { X, W } = quadrature(Math.max(16, 2 * n));
   const basis = Array.from({ length: n }, (_, k) => makeBasis(k));
   // Values and derivatives at the quadrature nodes.
@@ -133,7 +163,11 @@ function beamTables(n) {
     for (let d = 0; d < 3; d++) for (let q = 0; q < X.length; q++) V[d][k][q] *= c;
     basis[k].scale = c;
   }
-  // E[p][q][i][k] = ∫ X_i^(p) X_k^(q)
+  return { basis, E: overlaps(V, W, n) };
+}
+
+// E[pq][i][k] = ∫ X_i^(p) X_k^(q), from values V[d][k][node] and quadrature weights.
+function overlaps(V, W, n) {
   const E = {};
   for (const [p, q] of [
     [0, 0],
@@ -145,18 +179,45 @@ function beamTables(n) {
     for (let i = 0; i < n; i++)
       for (let k = 0; k < n; k++) {
         let s = 0;
-        for (let j = 0; j < X.length; j++) s += W[j] * V[p][i][j] * V[q][k][j];
+        for (let j = 0; j < W.length; j++) s += W[j] * V[p][i][j] * V[q][k][j];
         m[i][k] = s;
       }
     E[`${p}${q}`] = m;
   }
-  return { basis, E };
+  return E;
+}
+
+// Independent cross-check basis: Legendre polynomials P_k(2ξ−1), normalised on [0, 1], evaluated by
+// their three-term recurrences (stable at any degree). They share the beam functions' parity about
+// the centre line (P_k is even for even k), so the same symmetry blocks apply. Never shipped; used
+// only to confirm the beam-function spectrum with a different complete basis.
+export function legendreTables(n) {
+  const { X, W } = quadrature(Math.max(16, 2 * n));
+  const V = [0, 1, 2].map(() => Array.from({ length: n }, () => new Float64Array(X.length)));
+  X.forEach((x, q) => {
+    const t = 2 * x - 1;
+    const P = [1, t];
+    const dP = [0, 1];
+    const ddP = [0, 0];
+    for (let k = 1; k < n; k++) {
+      P[k + 1] = ((2 * k + 1) * t * P[k] - k * P[k - 1]) / (k + 1);
+      dP[k + 1] = dP[k - 1] + (2 * k + 1) * P[k];
+      ddP[k + 1] = ddP[k - 1] + (2 * k + 1) * dP[k];
+    }
+    for (let k = 0; k < n; k++) {
+      const c = Math.sqrt(2 * k + 1);
+      V[0][k][q] = c * P[k];
+      V[1][k][q] = 2 * c * dP[k];
+      V[2][k][q] = 4 * c * ddP[k];
+    }
+  });
+  return { basis: null, E: overlaps(V, W, n) };
 }
 
 // ---------------------------------------------------------------------------------------------
 // Cyclic Jacobi for a dense symmetric matrix (row-major Float64Array, size n×n). Returns
 // eigenvalues and eigenvectors (columns of V).
-function jacobi(A, n) {
+export function jacobi(A, n) {
   const a = Float64Array.from(A);
   const v = new Float64Array(n * n);
   for (let i = 0; i < n; i++) v[i * n + i] = 1;
@@ -203,10 +264,11 @@ function jacobi(A, n) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Solve one Poisson ratio with n beam functions per direction. Returns modes sorted by λ, rigid
-// modes removed, each with its Ritz coefficients over the (i, j) index pairs.
-export function solve(nu, n) {
-  const { basis, E } = beamTables(n);
+// Solve one Poisson ratio with n basis functions per direction (beam functions unless asked for
+// the Legendre cross-check). Returns modes sorted by λ, rigid modes removed, each with its Ritz
+// coefficients over the (i, j) index pairs and its symmetry class.
+export function solve(nu, n, kind = "beam") {
+  const { basis, E } = kind === "legendre" ? legendreTables(n) : beamTables(n);
   const modes = [];
   for (const px of [0, 1])
     for (const py of [0, 1]) {
@@ -228,9 +290,17 @@ export function solve(nu, n) {
         }
       }
       const { values, vectors } = jacobi(K, m);
+      const where = new Map(idx.map(([i, j], r) => [`${i},${j}`, r]));
       for (let e = 0; e < m; e++) {
         const coef = idx.map((ij, r) => ({ ij, a: vectors[r * m + e] }));
-        modes.push({ lambda: Math.sqrt(Math.max(0, values[e])), sym: [px, py], coef });
+        // Diagonal symmetry (only meaningful when x and y parities agree): Σ a_ij a_ji is +1 for a
+        // mode unchanged by x ↔ y and −1 for one that changes sign. Sort-order free labelling.
+        let diag = 0;
+        if (px === py)
+          for (const { ij, a } of coef) diag += a * vectors[where.get(`${ij[1]},${ij[0]}`) * m + e];
+        const s = (p) => (p ? "a" : "s");
+        const cls = px === py ? `${s(px)}${s(py)}-${diag > 0 ? "s" : "a"}` : "sa";
+        modes.push({ lambda: Math.sqrt(Math.max(0, values[e])), sym: [px, py], cls, coef });
       }
     }
   modes.sort((p, q) => p.lambda - q.lambda);
@@ -275,26 +345,84 @@ function sample(mode, basis, grid) {
 // ---------------------------------------------------------------------------------------------
 function run() {
   const t0 = Date.now();
-  // 1. Convergence and verification at Leissa's ν = 0.3.
+  // 1. Verification at Leissa's ν = 0.3.
   console.log(`Free square plate, Rayleigh–Ritz, ${BASIS}×${BASIS} free-free beam functions\n`);
+  const beam = solve(0.3, BASIS).modes;
   const coarse = solve(0.3, BASIS - 6).modes;
-  const fine = solve(0.3, BASIS).modes;
-  console.log("Verification against Leissa (NASA SP-160, 1969), ν = 0.3, λ = ωa²√(ρh/D):\n");
-  console.log("| # | Leissa | This solver | Error | Basis " + `${BASIS - 6}² → ${BASIS}² |`);
-  console.log("|---|---|---|---|---|");
-  let worst = 0;
-  LEISSA_FREE_SQUARE.forEach((ref, k) => {
-    const got = fine[k].lambda;
-    const err = ((got - ref) / ref) * 100;
-    worst = Math.max(worst, Math.abs(err));
-    const drift = ((coarse[k].lambda - got) / got) * 100;
+  const legendre = solve(0.3, LEGENDRE, "legendre").modes;
+  // The sa class is doubly degenerate: take every other mode.
+  const ofClass = (list, cls) =>
+    list.filter((md) => md.cls === cls).filter((_, i) => cls !== "sa" || i % 2 === 0);
+  const nearest = (list, cls, ref) =>
+    ofClass(list, cls).reduce((b, md) =>
+      Math.abs(md.lambda - ref) < Math.abs(b.lambda - ref) ? md : b,
+    );
+  const pct = (got, ref) => ((got - ref) / ref) * 100;
+  const sign = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}%`;
+  const failures = [];
+
+  console.log("Leissa (NASA SP-160, 1969) Tables 4.65–4.66, ν = 0.3, λ = ωa²√(ρh/D):\n");
+  console.log("| Class | Leissa | Beam functions | Error | Legendre check | Error | Verdict |");
+  console.log("|---|---|---|---|---|---|---|");
+  const rows = [];
+  for (const [cls, refs] of Object.entries(LEISSA_FREE_SQUARE))
+    for (const ref of refs) {
+      const b = nearest(beam, cls, ref).lambda;
+      const l = nearest(legendre, cls, ref).lambda;
+      const eb = pct(b, ref);
+      const el = pct(l, ref);
+      let verdict = "ok";
+      if (Math.abs(eb) > 2) {
+        // A table value is set aside only when it is listed as disputed AND the independent
+        // Legendre basis disagrees with it too. Otherwise the solver is wrong: stop.
+        const dispute = DISPUTED[`${cls} ${ref}`];
+        if (dispute && Math.abs(el) > 2) verdict = `table entry disputed: ${dispute}`;
+        else {
+          verdict = "FAIL";
+          failures.push(`${cls} ${ref}`);
+        }
+      }
+      rows.push([
+        ref,
+        `| ${cls} | ${ref} | ${b.toFixed(3)} | ${sign(eb)} | ${l.toFixed(3)} | ${sign(el)} | ${verdict} |`,
+      ]);
+    }
+  rows.sort((p, q) => p[0] - q[0]).forEach(([, r]) => console.log(r));
+
+  console.log(
+    "\nLeissa Table 4.67, modes antisymmetric about the axes, symmetric about the diagonals,",
+  );
+  console.log("ν = 0.3 (bounds by Bazley–Fox–Stadter, ref. 4.118, and Sigillito, ref. 4.76):\n");
+  console.log(
+    "| k | Lower bound | Upper, 50 beam terms | Upper, Sigillito | Beam functions | Legendre check |",
+  );
+  console.log("|---|---|---|---|---|---|");
+  const aas = ofClass(beam, "aa-s");
+  const aasL = ofClass(legendre, "aa-s");
+  LEISSA_AA_S_BOUNDS.forEach(([lo, up50, sig], k) => {
+    const b = aas[k].lambda;
+    if (b < lo * 0.999 || Math.abs(pct(b, up50)) > 2) failures.push(`aa-s bound ${k + 1}`);
     console.log(
-      `| ${k + 1} | ${ref.toFixed(3)} | ${got.toFixed(3)} | ${err >= 0 ? "+" : ""}${err.toFixed(2)}% | ${drift.toFixed(3)}% |`,
+      `| ${k + 1} | ${lo} | ${up50} | ${sig} | ${b.toFixed(3)} (${sign(pct(b, up50))} vs 50 terms) | ${aasL[k].lambda.toFixed(3)} |`,
     );
   });
-  console.log(`\nWorst error ${worst.toFixed(2)}%.`);
-  if (worst > 2) {
-    console.error("✖ A mode is more than 2% from Leissa. Fix the solver; do not ship.");
+
+  // Convergence: beam functions against the converged Legendre spectrum, class by class.
+  let drift = 0;
+  let gap = 0;
+  for (const cls of ["ss-s", "ss-a", "sa", "aa-s", "aa-a"]) {
+    const [b, c, l] = [beam, coarse, legendre].map((list) => ofClass(list, cls));
+    for (let k = 0; k < 6; k++) {
+      gap = Math.max(gap, Math.abs(pct(b[k].lambda, l[k].lambda)));
+      drift = Math.max(drift, Math.abs(pct(c[k].lambda, b[k].lambda)));
+    }
+  }
+  console.log(
+    `\nConvergence: beam ${BASIS - 6}² → ${BASIS}² moves λ by ≤ ${drift.toFixed(3)}%; beam vs converged Legendre (${LEGENDRE}²) ≤ ${gap.toFixed(3)}% over the first six modes of every class.`,
+  );
+  if (gap > 1) failures.push(`beam vs Legendre ${gap.toFixed(2)}%`);
+  if (failures.length) {
+    console.error(`\n✖ Verification failed (${failures.join(", ")}). Fix the solver; do not ship.`);
     process.exit(1);
   }
 
@@ -303,55 +431,64 @@ function run() {
   const D = (E * h ** 3) / (12 * (1 - nu ** 2));
   const toHz = Math.sqrt(D / (rho * h)) / (2 * Math.PI * side ** 2);
   const { basis, modes } = solve(nu, BASIS);
-  const shipped = modes.slice(0, MODES);
+  // φ at the drive point, from the continuous shape (the centre falls between cells on an even
+  // grid). Modes with a node there come out as ~1e-16: exactly zero by symmetry, left unrounded.
+  const drive = plate.drive;
+  const at = (md, x, y) =>
+    md.coef.reduce(
+      (s, { ij, a }) =>
+        s +
+        a * basis[ij[0]].f(x, 0) * basis[ij[0]].scale * basis[ij[1]].f(y, 0) * basis[ij[1]].scale,
+      0,
+    );
+  for (const md of modes) md.centre = at(md, drive.x, drive.y);
+  const peakCentre = Math.max(...modes.map((md) => Math.abs(md.centre)));
+  const isDriven = (md) => Math.abs(md.centre) > 1e-6 * peakCentre;
+  // Ship the first MODES modes, plus every further mode the drive can reach up to the DRIVEN-th
+  // driven resonance (+1 above it, so the modal sum has a tail beyond the top key). The modes left
+  // out above MODES all have φ(x₀) = 0, so they add exactly nothing to the driven response.
+  const lastDriven = modes.filter(isDriven)[DRIVEN];
+  const shipped = modes.filter(
+    (md, k) => k < MODES || (isDriven(md) && md.lambda <= lastDriven.lambda),
+  );
   console.log(
     `\nBrass plate: a = ${side * 1000} mm, h = ${h * 1000} mm, D = ${D.toFixed(4)} N·m, f = ${toHz.toFixed(4)} · λ Hz`,
   );
-  console.log("| # | λ (ν = " + nu + ") | f (Hz) | (m, n) | symmetry | φ(centre) |");
-  console.log("|---|---|---|---|---|---|");
-  const meta = [];
-  const grids = [];
-  const drive = plate.drive;
-  shipped.forEach((md, k) => {
+  console.log("| # | Mode | λ (ν = " + nu + ") | f (Hz) | (m, n) | Class | φ(centre) |");
+  console.log("|---|---|---|---|---|---|---|");
+  const Q = GRID / 2;
+  const bin = new Int16Array(Q * Q * shipped.length);
+  const meta = shipped.map((md, k) => {
     const g = sample(md, basis, GRID);
-    // Value at the drive point from the continuous shape, not the grid (the centre falls between
-    // cells on an even grid).
-    let centre = 0;
-    for (const { ij, a } of md.coef)
-      centre +=
-        a *
-        basis[ij[0]].f(drive.x, 0) *
-        basis[ij[0]].scale *
-        basis[ij[1]].f(drive.y, 0) *
-        basis[ij[1]].scale;
     let peak = 0;
     for (const v of g) peak = Math.max(peak, Math.abs(v));
+    // Store the top-left quadrant only: the class parities rebuild the rest exactly.
+    for (let y = 0; y < Q; y++)
+      for (let x = 0; x < Q; x++)
+        bin[k * Q * Q + y * Q + x] = Math.round((g[y * GRID + x] / peak) * 32767);
     const lab = label(md);
-    const sym = md.sym.map((s) => (s ? "odd" : "even")).join("/");
-    const name = lab.pair ? `(${lab.m}, ${lab.n}) ${lab.pair.sign > 0 ? "+" : "−"} (${lab.n}, ${lab.m})` : `(${lab.m}, ${lab.n})`;
+    const name = lab.pair
+      ? `(${lab.m}, ${lab.n}) ${lab.pair.sign > 0 ? "+" : "−"} (${lab.n}, ${lab.m})`
+      : `(${lab.m}, ${lab.n})`;
     console.log(
-      `| ${k + 1} | ${md.lambda.toFixed(3)} | ${(md.lambda * toHz).toFixed(1)} | ${name} | ${sym} | ${centre.toFixed(3)} |`,
+      `| ${k + 1} | ${modes.indexOf(md) + 1} | ${md.lambda.toFixed(3)} | ${(md.lambda * toHz).toFixed(1)} | ${name} | ${md.cls} | ${isDriven(md) ? md.centre.toFixed(3) : "0"} |`,
     );
-    meta.push({
+    return {
+      index: modes.indexOf(md) + 1,
       lambda: +md.lambda.toFixed(4),
       hz: +(md.lambda * toHz).toFixed(3),
       m: lab.m,
       n: lab.n,
-      sym: md.sym,
-      // Unrounded: modes with a node at the centre come out as ~1e-15 here (exactly 0 by symmetry),
-      // and the browser's drive term φ(x₀) uses this number as it is.
-      centre,
+      // Odd parity about x = a/2 and about y = a/2 (how to unfold the stored quadrant).
+      odd: md.sym,
+      cls: md.cls,
+      centre: md.centre,
       scale: peak / 32767,
-    });
-    grids.push({ g, peak });
+    };
   });
 
   if (CHECK_ONLY) return console.log(`\n--check: nothing written (${Date.now() - t0} ms).`);
 
-  const bin = new Int16Array(GRID * GRID * shipped.length);
-  grids.forEach(({ g, peak }, k) => {
-    for (let i = 0; i < g.length; i++) bin[k * GRID * GRID + i] = Math.round((g[i] / peak) * 32767);
-  });
   const out = path.join(ROOT, "public/chladni");
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "modes.bin"), Buffer.from(bin.buffer));
@@ -359,10 +496,11 @@ function run() {
     path.join(out, "modes.json"),
     JSON.stringify(
       {
-        generator: "scripts/chladni/solve-modes.mjs",
-        basis: BASIS,
+        generator: "scripts/chladni/solve-modes.mjs (npm run chladni:modes)",
+        method: `Rayleigh–Ritz, ${BASIS}×${BASIS} free-free beam functions`,
         grid: GRID,
-        format: "int16, row-major, y down, value = int · scale (mass-normalised: ∫∫φ² dξdη = 1)",
+        format:
+          "modes.bin: per mode, the top-left (grid/2)² quadrant as int16, row-major, y down; value = int · scale. Unfold with odd[0] (x) and odd[1] (y) parity. Shapes are mass-normalised: ∫∫φ² dξdη = 1.",
         plate,
         hzPerLambda: toHz,
         modes: meta,
@@ -372,7 +510,7 @@ function run() {
     ) + "\n",
   );
   console.log(
-    `\nWrote public/chladni/modes.bin (${(bin.byteLength / 1024).toFixed(0)} KB) and modes.json in ${Date.now() - t0} ms.`,
+    `\nWrote public/chladni/modes.bin (${(bin.byteLength / 1024).toFixed(0)} KB, ${shipped.length} modes) and modes.json in ${Date.now() - t0} ms.`,
   );
 }
 

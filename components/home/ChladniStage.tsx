@@ -27,10 +27,11 @@ const KEYS: Record<string, number> = {
   KeyJ: 11,
   KeyK: 12,
 };
-// C3–C4 (131–262 Hz): the octave where this plate's centre-driven resonances crowd closest; the
-// first fifteen modes run from ~39 Hz to ~480 Hz, so Z goes down to C1 and X up to C5.
-const DEFAULT_OCTAVE = 3;
-const OCTAVES = [1, 5] as const;
+// A centre drive only reaches the plate's fully symmetric modes. Its first fifteen resonances run
+// from 71 Hz (C♯2) to 2.73 kHz (F7), so Z and X span octaves 2–7. The keyboard starts on C5–C6,
+// which holds three of them (811, 874 and 1003 Hz; see public/chladni/modes.json).
+const DEFAULT_OCTAVE = 5;
+const OCTAVES = [2, 7] as const;
 // The tappable row on touch screens: the white keys of the current octave.
 const TOUCH_KEYS = [0, 2, 4, 5, 7, 9, 11, 12];
 
@@ -242,6 +243,10 @@ export default function ChladniStage({ description }: { description: string }) {
         const d = e.code === "KeyZ" ? -1 : 1;
         setOctave((o) => Math.min(OCTAVES[1], Math.max(OCTAVES[0], o + d)));
       } else if (e.code === "Space") {
+        // Space on a focused button or link is that control's own key.
+        const t = e.target;
+        if (t instanceof HTMLElement && t.closest("button, a[href], summary, [role='button']"))
+          return;
         e.preventDefault();
         if (!e.repeat) {
           firstTouch();

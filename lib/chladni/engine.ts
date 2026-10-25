@@ -109,8 +109,10 @@ export class PlateEngine {
     this.kick();
   }
 
+  /** Let go of every note a visitor is holding. The silent demonstration is the engine's own and
+   *  simply freezes with the loop when the plate is paused. */
   releaseAll() {
-    for (const [id, v] of this.voices) if (v.off === null) this.noteOff(id);
+    for (const [id, v] of this.voices) if (v.off === null && id !== "demo") this.noteOff(id);
   }
 
   scatter() {
@@ -185,8 +187,8 @@ export class PlateEngine {
     this.stepDemo(t);
     for (const [id, v] of this.voices) if (this.field.silent(v, t)) this.voices.delete(id);
     const voices = [...this.voices.values()];
-    const { dominant, peak } = this.field.update(voices, t);
-    this.sand.setField(this.field.excitation);
+    const { dominant, peak, changed } = this.field.update(voices, t);
+    if (changed) this.sand.setField(this.field.excitation);
     if (peak > 0) this.sand.step(dt);
     this.sand.draw();
     const held = voices.filter((v) => v.off === null).at(-1) ?? null;

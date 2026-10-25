@@ -23,7 +23,16 @@ export type ModeSet = { grid: number; modes: Mode[] };
 
 type Meta = {
   grid: number;
-  modes: { lambda: number; hz: number; m: number; n: number; centre: number; scale: number }[];
+  modes: {
+    lambda: number;
+    hz: number;
+    m: number;
+    n: number;
+    /** Odd parity about x = a/2 and about y = a/2. */
+    odd: [number, number];
+    centre: number;
+    scale: number;
+  }[];
 };
 
 let pending: Promise<ModeSet> | null = null;
@@ -40,11 +49,23 @@ export function loadModes(): Promise<ModeSet> {
         return r.arrayBuffer();
       }),
     ]);
-    const cells = meta.grid * meta.grid;
+    const g = meta.grid;
+    const q = g / 2;
     const raw = new Int16Array(bin);
+    // Each mode is stored as its top-left quadrant; unfold it by the mode's parity about the
+    // centre lines (the cell-centred grid mirrors exactly onto itself).
     const modes = meta.modes.map((md, k) => {
-      const shape = new Float32Array(cells);
-      for (let i = 0; i < cells; i++) shape[i] = raw[k * cells + i] * md.scale;
+      const shape = new Float32Array(g * g);
+      const base = k * q * q;
+      for (let y = 0; y < g; y++) {
+        const fy = y < q ? y : g - 1 - y;
+        const sy = y >= q && md.odd[1] ? -1 : 1;
+        for (let x = 0; x < g; x++) {
+          const fx = x < q ? x : g - 1 - x;
+          const sx = x >= q && md.odd[0] ? -1 : 1;
+          shape[y * g + x] = sx * sy * raw[base + fy * q + fx] * md.scale;
+        }
+      }
       return { ...md, omega: 2 * Math.PI * md.hz, shape };
     });
     return { grid: meta.grid, modes };

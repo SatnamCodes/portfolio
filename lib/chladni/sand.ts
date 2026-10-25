@@ -22,9 +22,9 @@ export type Sand = {
 
 export const SAND = {
   /** Random-kick size at full excitation, in plate widths per √second. */
-  kick: 0.075,
+  kick: 0.08,
   /** Drift down ∇(e²), in plate widths per second per unit gradient. */
-  drift: 0.004,
+  drift: 0.012,
   /** Excitation below which a grain does not leave the plate (plate acceleration < g). */
   floor: 0.035,
   /** How far grains fade while airborne: they are photographed mid-bounce, slightly blurred. */
@@ -185,7 +185,17 @@ export function createWebGLSand(
 
   const tex = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, grid, grid, 0, gl.RED, gl.FLOAT, new Float32Array(grid * grid));
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R16F,
+    grid,
+    grid,
+    0,
+    gl.RED,
+    gl.FLOAT,
+    new Float32Array(grid * grid),
+  );
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -295,7 +305,11 @@ export function createWebGLSand(
 // ---------------------------------------------------------------------------------------------
 // Canvas2D fallback: the same rules on the CPU with fewer grains.
 
-export function createCanvasSand(canvas: HTMLCanvasElement, grid: number, count: number): Sand | null {
+export function createCanvasSand(
+  canvas: HTMLCanvasElement,
+  grid: number,
+  count: number,
+): Sand | null {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   let pos = randomPositions(count);

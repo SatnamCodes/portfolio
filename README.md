@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## The Chladni plate
+
+The homepage's second visual is a physically modelled Chladni plate: a free 240 mm brass square
+driven at its centre. Its modes are solved offline by Rayleigh–Ritz (`npm run chladni:modes`),
+which checks itself against Leissa's NASA SP-160 tables and an independent Legendre-basis solve
+before writing `public/chladni/`. The physics model, the verification table and the simplifications
+are in [`scripts/chladni/README.md`](scripts/chladni/README.md).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

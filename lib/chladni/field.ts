@@ -14,6 +14,8 @@ const ZETA = plate.dampingRatio;
 // Attack time constant of the shaker (s). The release is the plate's own: each mode rings down
 // as e^{−ζωₙt}.
 const ATTACK = 0.12;
+// After this long the attack is complete to 1 part in 3000 and a held note's field is constant.
+const SETTLED = 8 * ATTACK;
 // Response below this fraction of a voice's strongest mode is too small to matter; skipping it
 // only saves arithmetic.
 const NEGLIGIBLE = 1e-4;
@@ -70,7 +72,12 @@ export class PlateField {
   readonly a2: Float32Array;
   readonly excitation: Float32Array;
   /** Amplitude at which excitation reaches one half (saturating, like sand on a loud plate). */
-  saturation = 14;
+  saturation = 50;
+  // Scratch buffers for ringing (released) voices, reused every frame.
+  private ringRe: Float32Array;
+  private ringIm: Float32Array;
+  // Once every note is held past its attack the field stops changing; it is then reused as is.
+  private steady = { key: "", result: { dominant: -1, peak: 0 } };
 
   constructor(set: ModeSet) {
     this.grid = set.grid;
@@ -78,6 +85,8 @@ export class PlateField {
     this.cells = set.grid * set.grid;
     this.a2 = new Float32Array(this.cells);
     this.excitation = new Float32Array(this.cells);
+    this.ringRe = new Float32Array(this.cells);
+    this.ringIm = new Float32Array(this.cells);
   }
 
   private prepare(v: Voice): Prepared {
@@ -121,9 +130,13 @@ export class PlateField {
 
   /**
    * Fill `excitation` for the voices sounding at time t. Returns the index of the mode carrying
-   * the most energy (or -1 with nothing sounding) and the peak excitation.
+   * the most energy (or -1 with nothing sounding), the peak excitation, and whether the field
+   * changed since the last call.
    */
   update(voices: Voice[], t: number) {
+    const settled = voices.every((v) => v.off === null && t - v.on > SETTLED);
+    const key = settled ? voices.map((v) => `${v.id}@${v.hz}`).join("|") : "";
+    if (key && key === this.steady.key) return { ...this.steady.result, changed: false };
     const a2 = this.a2;
     a2.fill(0);
     const energy = new Float64Array(this.modes.length);
@@ -136,8 +149,8 @@ export class PlateField {
         for (const k of p.live) energy[k] += g * p.mag[k] ** 2;
       } else {
         // Released: the drive is gone and each mode decays at its own rate e^{−ζωₙt}.
-        const re = new Float32Array(this.cells);
-        const im = new Float32Array(this.cells);
+        const re = this.ringRe.fill(0);
+        const im = this.ringIm.fill(0);
         for (const k of p.live) {
           const d = level * Math.exp(-ZETA * this.modes[k].omega * since);
           if (d * p.mag[k] < 1e-6) continue;
@@ -169,7 +182,8 @@ export class PlateField {
         dominant = k;
       }
     });
-    return { dominant, peak };
+    this.steady = { key, result: { dominant, peak } };
+    return { dominant, peak, changed: true };
   }
 }
 
