@@ -1,0 +1,73 @@
+.lens {
+  position: relative;
+}
+
+/* Turning the lens: the new view comes into focus, as a projector's slide does. The first view
+   on page load keeps its own entrance. */
+.view[data-turned] {
+  animation: focus 650ms var(--ease-out) both;
+}
+
+@keyframes focus {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    animation-duration: 1ms;
+  }
+}
+
+/* Same size as both frames, on the plate's ground. */
+.placeholder {
+  height: clamp(16rem, 48svh, 24rem);
+  background: var(--color-espresso);
+}
+
+@media (min-width: 48rem) {
+  .placeholder {
+    height: clamp(17rem, 44svh, 42rem);
+  }
+}
+
+.switcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--gutter) 0;
+  font-family: var(--font-meta);
+  font-size: var(--type-meta-sm);
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.arrow {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-meta);
+  font-size: var(--type-meta);
+  color: var(--color-ink-muted);
+}
+
+.arrow:hover {
+  color: var(--color-ink);
+}
+
+.name {
+  min-width: 13em;
+  text-align: center;
+}
+
+.count {
+  color: var(--color-ink-faint);
+  font-variant-numeric: tabular-nums;
+}

@@ -3,8 +3,8 @@
 // punctuation are intentional: never correct them.
 import data from "./home.json";
 
-// top: upper right margin · prism: beside the light · corner: lower left of the first screen · body: beside the manifesto
-export type Slot = "top" | "prism" | "corner" | "body";
+// top: upper right margin · prism: beside the light · plate: beside the Chladni plate · corner: lower left of the first screen · body: beside the manifesto
+export type Slot = "top" | "prism" | "plate" | "corner" | "body";
 export type ManifestoItem = string | { heading: string };
 
 type Home = {
@@ -16,6 +16,7 @@ type Home = {
   interests: string[];
   path: string[];
   prismDescription: string;
+  plateDescription: string;
 };
 
 export const home = data as Home;

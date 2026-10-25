@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { webPage } from "@/lib/schema";
 import { pageMetadata, SITE_DESCRIPTION } from "@/lib/seo";
 import { MarginNotes } from "@/components/home/MarginNotes";
-import { PrismStage } from "@/components/home/PrismStage";
+import { HeroLens } from "@/components/home/HeroLens";
 import { ScrollCue } from "@/components/home/ScrollCue";
 import { ScrollMorph } from "@/components/home/ScrollMorph";
 import { TheQuestions } from "@/components/questions/TheQuestions";
@@ -26,7 +26,11 @@ export default function Home() {
             <MarginNotes near="top" />
           </div>
           <div className={s.stage} data-morph="stage">
-            <PrismStage interests={home.interests} description={home.prismDescription} />
+            <HeroLens
+              interests={home.interests}
+              prismDescription={home.prismDescription}
+              plateDescription={home.plateDescription}
+            />
           </div>
           <h1 id="manifesto-heading" className={s.heading} data-morph="heading">
             {home.heading}
