@@ -208,10 +208,11 @@ async function renderSite(which) {
       <label>The seven interests beside the prism, red → violet (comma separated) *<input type="text" name="interests" value="${esc(h.interests.join(", "))}"></label>
       <label>Path (comma separated)<input type="text" name="path" value="${esc(h.path.join(", "))}"></label>
       <label>Prism description (for screen readers)<textarea name="prism" style="min-height:4rem">${esc(h.prismDescription)}</textarea></label>
+      <label>Chladni plate description (for screen readers)<textarea name="plate" style="min-height:4rem">${esc(h.plateDescription ?? "")}</textarea></label>
       <div id="formMsg"></div><p class="row"><button class="btn" type="submit">Save</button></p>`;
     const collect = () => ({ ...h, heading: f.elements.heading.value, manifesto: textToManifesto(f.elements.manifesto.value), manifestoIsPlaceholder: f.elements.placeholder.checked,
       annotations: h.annotations.map((a, i) => ({ ...a, text: f.elements[`note${i}`].value })), interests: f.elements.interests.value.split(",").map(x => x.trim()).filter(Boolean),
-      path: f.elements.path.value.split(",").map(x => x.trim()).filter(Boolean), prismDescription: f.elements.prism.value });
+      path: f.elements.path.value.split(",").map(x => x.trim()).filter(Boolean), prismDescription: f.elements.prism.value, plateDescription: f.elements.plate.value });
     const show = () => { const v = collect(); $("preview").innerHTML = `<h1>${esc(v.heading)}</h1>` + v.manifesto.map(i => typeof i === "string" ? `<p style="white-space:pre-wrap">${esc(i)}</p>` : `<p class="meta">${esc(i.heading)}</p>`).join(""); };
     f.oninput = show; show();
     f.onsubmit = async (e) => { e.preventDefault(); showResult(await call("saveHome", { home: collect() })); };

@@ -61,6 +61,11 @@
       "id": "reasons",
       "near": "corner",
       "text": "to understand\nto build\nto explore\nto leave something behind."
+    },
+    {
+      "id": "unseen",
+      "near": "plate",
+      "text": "the sound was already there; the sand only shows it."
     }
   ],
   "interests": [
@@ -77,5 +82,6 @@
     "Bengaluru",
     "World"
   ],
-  "prismDescription": "A glass prism. A beam of white light enters from the left and leaves as seven coloured bands, red through violet, fanning out toward a list of interests."
+  "prismDescription": "A glass prism. A beam of white light enters from the left and leaves as seven coloured bands, red through violet, fanning out toward a list of interests.",
+  "plateDescription": "A square brass plate scattered with pale sand. When the plate is played, it vibrates and the sand gathers along the lines that stay still, drawing a Chladni figure of the note."
 }
