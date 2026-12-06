@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { color, spectrum } from "@/lib/tokens";
@@ -335,6 +335,20 @@ const paperFragment = /* glsl */ `
 // The paper the prism stands in front of. Opaque on purpose: the glass's transmission pass only sees
 // opaque objects, so this is what refracts through it. It outputs exactly the page colour away from the
 // prism, and goes through three's colour management so it matches whether seen directly or through glass.
+// Follows the site's day / night switch (html[data-theme]).
+const NIGHT = { paper: "#1d1512", ink: "#f3e6d0", warm: "#3a2c25" };
+function useNight() {
+  const [night, setNight] = useState(false);
+  useEffect(() => {
+    const read = () => setNight(document.documentElement.dataset.theme === "dark");
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
+  return night;
+}
+
 function Paper({
   tri,
   variation,
@@ -377,6 +391,16 @@ function Paper({
     },
     [geometry, material],
   );
+
+  const night = useNight();
+  const invalidate = useThree((st) => st.invalidate);
+  useEffect(() => {
+    const u = material.uniforms;
+    u.uPaper.value.set(night ? NIGHT.paper : color.seaSand);
+    u.uInk.value.set(night ? NIGHT.ink : color.espresso);
+    u.uWarm.value.set(night ? NIGHT.warm : color.seaSandShade2);
+    invalidate();
+  }, [night, material, invalidate]);
 
   return <mesh geometry={geometry} material={material} position={[0, 0, -2.2]} renderOrder={0} />;
 }
@@ -513,7 +537,6 @@ function Scene({
     const env = pmrem.fromScene(room, 0.04).texture;
     scene.environment = env;
     scene.environmentIntensity = 0.85;
-    scene.background = new THREE.Color(color.seaSand);
     gl.transmissionResolutionScale = tier === "low" ? 0.5 : 1;
     return () => {
       scene.environment = null;
@@ -522,6 +545,13 @@ function Scene({
       room.dispose();
     };
   }, [gl, scene, tier]);
+
+  const night = useNight();
+  const invalidateScene = useThree((st) => st.invalidate);
+  useEffect(() => {
+    scene.background = new THREE.Color(night ? NIGHT.paper : color.seaSand);
+    invalidateScene();
+  }, [night, scene, invalidateScene]);
 
   useLayoutEffect(() => {
     const pose = cameraPose(size.width, size.height, variation);

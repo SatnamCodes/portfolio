@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { navItems, PAGE_TRANSITION, pageDirection, site } from "@/lib/site";
+import { ThemeToggle } from "./ThemeToggle";
 import s from "./SiteNav.module.css";
 
 function currentState(pathname: string, href: string): "page" | "true" | undefined {
@@ -71,6 +72,7 @@ export function SiteNav() {
             </li>
           ))}
         </ul>
+        <ThemeToggle />
       </nav>
     </header>
   );

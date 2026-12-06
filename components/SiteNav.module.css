@@ -130,3 +130,18 @@
     font-size: var(--type-body-sm);
   }
 }
+
+.themeToggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0.25rem 0.4rem;
+  margin-left: var(--space-sm);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.themeToggle:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
+
+.nav { display: flex; align-items: center; }

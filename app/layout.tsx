@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { person, website } from "@/lib/schema";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import { fontVariables } from "@/lib/fonts";
+import { Garden } from "@/components/garden/Garden";
 import "./globals.css";
 
 // Site-wide defaults. Each page adds its own description and canonical URL via pageMetadata()
@@ -39,8 +40,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
+        <Garden />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

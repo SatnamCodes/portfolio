@@ -53,3 +53,16 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Night: the same two-colour system, inverted. Ink becomes moonlit cream, paper becomes the
+   espresso it was written in. Every component already uses these variables, so this is the switch. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-espresso: #f3e6d0;
+  --color-espresso-tint-1: #d6c4aa;
+  --color-espresso-tint-2: #a99480;
+  --color-espresso-tint-3: #5a463c;
+  --color-sea-sand: #1d1512;
+  --color-sea-sand-shade-1: #271d19;
+  --color-sea-sand-shade-2: #3a2c25;
+}
