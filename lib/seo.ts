@@ -5,13 +5,14 @@ import type { Metadata } from "next";
 
 // Production origin. Preview deployments must never become canonical, so this comes from
 // configuration (NEXT_PUBLIC_SITE_URL) and falls back to the production domain, not VERCEL_URL.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://satnamportfolio.vercel.app")
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://satnamwanders.dev")
   .trim()
   .replace(/\/+$/, "");
 
 export const SITE_NAME = "Satnam";
 export const SITE_DESCRIPTION =
-  "Satnam's personal site: GPU computing with CUDA, machine learning and systems projects, research notes, blogs, book notes and astrophotography.";
+  "Satnam Singh: GPU kernel and ML systems engineer. CUDA and Triton kernels, LLM inference, research notes, writing and astrophotography.";
+export const SITE_TITLE = "Satnam Singh — CUDA, GPU & ML Systems";
 
 // Profiles that genuinely belong to the site's owner (used as Person.sameAs and in llms.txt).
 export const PROFILES = {

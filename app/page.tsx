@@ -3,6 +3,7 @@ import { Page } from "@/components/Page";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { webPage } from "@/lib/schema";
 import { pageMetadata, SITE_DESCRIPTION } from "@/lib/seo";
+import { Intro } from "@/components/home/Intro";
 import { MarginNotes } from "@/components/home/MarginNotes";
 import { HeroLens } from "@/components/home/HeroLens";
 import { ScrollCue } from "@/components/home/ScrollCue";
@@ -16,7 +17,8 @@ export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, 
 export default function Home() {
   return (
     <Page>
-      <JsonLd nodes={[webPage("/", "Satnam", SITE_DESCRIPTION)]} />
+      <JsonLd nodes={[webPage("/", "Satnam Singh", SITE_DESCRIPTION)]} />
+      <Intro />
       <div data-morph-root="">
         <ScrollMorph />
         {/* The first screen: the prism at the centre, the heading beneath it. On scroll the heading

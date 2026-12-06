@@ -100,3 +100,12 @@
     color: var(--color-ink-faint);
   }
 }
+
+.links {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: 0.35rem;
+  font-family: var(--font-meta);
+  font-size: var(--type-meta);
+  letter-spacing: 0.04em;
+}

@@ -6,6 +6,8 @@ import { PageLink as Link } from "@/components/PageLink";
 import { Page } from "@/components/Page";
 import { Heatmaps } from "@/components/projects/Heatmaps";
 import { Resumes } from "@/components/projects/Resumes";
+import { OpenSource } from "@/components/projects/OpenSource";
+import { ExternalLink } from "@/components/ExternalLink";
 import { EmptyState, SectionIntro } from "@/components/SectionIntro";
 import { getProjects } from "@/lib/content";
 import s from "./projects.module.css";
@@ -41,6 +43,7 @@ export default async function ProjectsPage() {
       />
       <div className={s.page}>
         <SectionIntro title="Projects" meta="Log of built work" />
+        <OpenSource />
         {projects.length === 0 ? (
           <EmptyState>Nothing logged yet.</EmptyState>
         ) : (
@@ -64,6 +67,12 @@ export default async function ProjectsPage() {
                         {p.meta.title}
                       </Link>
                       <span className={s.summary}>{p.meta.summary}</span>
+                      {(p.meta.repository || p.meta.demo) && (
+                        <span className={s.links}>
+                          {p.meta.repository && <ExternalLink href={p.meta.repository}>Code</ExternalLink>}
+                          {p.meta.demo && <ExternalLink href={p.meta.demo}>Demo</ExternalLink>}
+                        </span>
+                      )}
                     </div>
                   </th>
                   <td className={s.status}>
@@ -79,8 +88,8 @@ export default async function ProjectsPage() {
             </tbody>
           </table>
         )}
-        <Heatmaps />
         <Resumes />
+        <Heatmaps />
       </div>
     </Page>
   );
