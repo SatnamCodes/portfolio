@@ -1,6 +1,6 @@
 // The homepage's single editable source. The words live in content/home.json (edited through the
-// local admin, `npm run admin`); this file only gives them types. The manifesto's spelling and
-// punctuation are intentional: never correct them.
+// local admin, `npm run admin`); this file only gives them types. The manifesto keeps its informal
+// voice; its spelling was corrected at the owner's request (Dec 2026).
 import data from "./home.json";
 
 // top: upper right margin · prism: beside the light · plate: beside the Chladni plate · corner: lower left of the first screen · body: beside the manifesto

@@ -5,5 +5,5 @@ export const metadata = {
   status: "complete",
   repository: "https://github.com/SatnamCodes/gpu-neighbor-gather-divergence",
   summary:
-    "A benchmark of the neighbour-gather pattern at the heart of particle simulations and graph neural networks. It varies how neighbour counts are distributed across elements and measures whether warp divergence or the memory-access pattern dominates the cost, a question raised by OpenFPM's claims of near hand-tuned SPH throughput.",
+    "A benchmark of the neighbour-gather pattern at the heart of particle simulations and graph neural networks. On 1,048,576 particles, a variable-neighbour kernel ran at 33.34% branch efficiency (vs. 100%) yet slightly higher throughput (158.87 vs. 153.13 GB/s): both kernels were memory-bound, so warp divergence barely mattered. The question came from OpenFPM's claims of near hand-tuned SPH throughput.",
 };

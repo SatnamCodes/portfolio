@@ -13,7 +13,7 @@ export function Intro() {
       </p>
       <nav className={s.links} aria-label="Quick links">
         <Link href="/projects">Projects</Link>
-        <Link href="/projects#resumes">Résumé</Link>
+        <a href="/resumes/Satnam_Singh_CUDA_HPC_Infra.pdf">Résumé</a>
         <ExternalLink href={PROFILES.github}>GitHub</ExternalLink>
         <ExternalLink href={PROFILES.linkedin}>LinkedIn</ExternalLink>
         <Link href="/post">Contact</Link>

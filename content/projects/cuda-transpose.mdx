@@ -1,0 +1,11 @@
+export const metadata = {
+  title: "CUDA Matrix Transpose",
+  year: 2026,
+  technologies: ["CUDA", "C++", "cuBLAS", "PyTorch"],
+  status: "complete",
+  repository: "https://github.com/SatnamCodes/cuda-transpose",
+  summary:
+    "An out-of-place fp32 transpose on an RTX 4060 Laptop GPU, taken from 37% to 92% of DRAM peak at n=4096 (93.5 to 235.3 GB/s) through shared-memory tiling, padding out 32-way bank conflicts, and thread coarsening. It matches cudaMemcpy and cuBLAS (cublasSgeam, 234.1 GB/s) and runs about 1.9x faster than PyTorch (120.7 GB/s); median of 5 runs of 100 launches, n=256 to 8192.",
+};
+
+Each kernel generation is in the repository with its benchmark script and results.

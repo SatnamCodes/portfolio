@@ -230,8 +230,13 @@ export async function getResearch() {
 
 export async function getProjects() {
   const entries = await load("projects", projectSchema);
+  // Archived work (early learning exercises) sinks to the bottom of the log.
+  const archived = (s: string) => (s === "archived" ? 1 : 0);
   return entries.sort(
-    (a, b) => b.meta.year - a.meta.year || a.meta.title.localeCompare(b.meta.title),
+    (a, b) =>
+      archived(a.meta.status) - archived(b.meta.status) ||
+      b.meta.year - a.meta.year ||
+      a.meta.title.localeCompare(b.meta.title),
   );
 }
 
