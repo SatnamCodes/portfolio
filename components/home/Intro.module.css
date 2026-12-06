@@ -1,23 +1,28 @@
+/* A quiet, centred line under the masthead: it sits on the prism's axis so the first screen keeps
+   one centre line. */
 .intro {
-  max-width: var(--page-max);
-  margin-inline: auto;
   padding: var(--space-md) var(--gutter) 0;
   display: grid;
-  gap: 0.4rem;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
 }
-.name {
+.line {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.1;
-}
-.line { margin: 0; max-width: var(--measure); color: var(--color-ink-muted); }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
+  max-width: 44rem;
   font-family: var(--font-meta);
   font-size: var(--type-meta);
   letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem var(--space-md);
+  font-family: var(--font-meta);
+  font-size: var(--type-meta-sm);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }

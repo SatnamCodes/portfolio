@@ -7,11 +7,9 @@ import s from "./Intro.module.css";
 export function Intro() {
   return (
     <section className={s.intro} aria-label="About">
-      <p className={s.name}>Satnam Singh</p>
       <p className={s.line}>
-        GPU kernel and ML systems engineer. Research intern at MPI-SWS working on GPU memory for LLM
-        agents; CUDA SGEMM merged into Harvard&apos;s TinyTorch; contributor to LinkedIn&apos;s
-        Liger-Kernel.
+        Satnam Singh · GPU kernel &amp; ML systems engineer · Research intern at MPI-SWS · CUDA SGEMM
+        merged into Harvard&apos;s TinyTorch · Liger-Kernel contributor
       </p>
       <nav className={s.links} aria-label="Quick links">
         <Link href="/projects">Projects</Link>
