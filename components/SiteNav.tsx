@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { navItems, PAGE_TRANSITION, pageDirection, site } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
+import { Cookie } from "./companions/Cookie";
+import { Puffy } from "./companions/Puffy";
 import s from "./SiteNav.module.css";
 
 function currentState(pathname: string, href: string): "page" | "true" | undefined {
@@ -42,6 +44,12 @@ export function SiteNav() {
       >
         {site.owner}
       </Link>
+
+      {/* Puffy and Cookie, sitting on the header's line. */}
+      <div className={s.friends}>
+        <Puffy className={s.puffy} />
+        <Cookie className={s.cookie} />
+      </div>
 
       <nav aria-label="Primary" className={s.nav}>
         <button

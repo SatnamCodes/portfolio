@@ -7,6 +7,18 @@
 .scene {
   margin: 0;
   height: 9.5rem;
+  position: relative;
+}
+/* Happie stands on the desk line beside the chalkboard. */
+.happie {
+  position: absolute;
+  right: 14%;
+  bottom: -1px;
+  height: 92%;
+  width: auto;
+}
+@media (max-width: 47.99rem) {
+  .happie { right: 6%; height: 80%; }
 }
 
 .scene[data-tall] {

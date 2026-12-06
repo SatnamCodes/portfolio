@@ -6,6 +6,7 @@ import { labScene, readingScene } from "./sketch/scenes";
 import { studyScene } from "./sketch/Study";
 import { type Sketch, useSketch } from "./sketch/useSketch";
 import { PageLink } from "./PageLink";
+import { Happie } from "./companions/Happie";
 import s from "./SiteFooter.module.css";
 
 // Sections whose footer carries a small scene standing on the footer's line.
@@ -63,6 +64,7 @@ export function SiteFooter() {
           still={scene.still}
           tall={scene.tall}
           label={scene.label}
+          extra={scene.prefix === "/research" ? <Happie className={s.happie} /> : undefined}
         />
       )}
       <FooterLinks className={s.bar} />
@@ -75,7 +77,9 @@ function Scene({
   still,
   tall,
   label,
+  extra,
 }: {
+  extra?: React.ReactNode;
   draw: Sketch;
   still: number;
   tall?: boolean;
@@ -85,6 +89,7 @@ function Scene({
   return (
     <figure className={s.scene} data-tall={tall || undefined}>
       <canvas ref={ref} aria-hidden="true" />
+      {extra}
       <figcaption className="visually-hidden">{label}</figcaption>
     </figure>
   );

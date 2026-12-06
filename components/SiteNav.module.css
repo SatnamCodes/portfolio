@@ -145,3 +145,38 @@
 .themeToggle:focus-visible { outline: 1px solid var(--color-ink); outline-offset: 2px; }
 
 .nav { display: flex; align-items: center; }
+
+/* Two soft toys sitting on the masthead's bottom rule. */
+.friends {
+  position: absolute;
+  left: calc(var(--gutter) + 8.6rem);
+  bottom: -1px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 2;
+}
+.puffy, .cookie { display: block; pointer-events: auto; transform-origin: 50% 100%; }
+.puffy { height: 62px; width: auto; }
+.cookie { height: 40px; width: auto; margin-left: -4px; }
+.puffy:hover { animation: wiggle 0.7s ease-in-out; }
+.cookie:hover { animation: squish 0.6s ease-in-out; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  60% { transform: rotate(5deg); }
+}
+@keyframes squish {
+  0%, 100% { transform: scale(1, 1); }
+  40% { transform: scale(1.08, 0.9); }
+  70% { transform: scale(0.96, 1.05); }
+}
+@media (max-width: 47.99rem) {
+  .friends { left: calc(var(--gutter) + 6.9rem); }
+  .puffy { height: 44px; }
+  .cookie { height: 29px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .puffy:hover, .cookie:hover { animation: none; }
+}
