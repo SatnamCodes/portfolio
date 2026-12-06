@@ -106,6 +106,8 @@ export const bookSchema = z.strictObject({
   // Lower numbers sit further left on the shelf.
   order: z.number().optional(),
   orientation: z.enum(["upright", "leaning", "flat"]).optional(),
+  // The real front cover (Open Library), shown when the book is pulled off the shelf.
+  cover: z.url().optional(),
   spine: spineSchema.optional(),
   draft,
 });

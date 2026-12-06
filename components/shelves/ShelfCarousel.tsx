@@ -209,6 +209,7 @@ export function ShelfCarousel({
                     onClick={() => { if (!moved.current) onOpen(b.slug); }}
                   >
                     <span className={s.coverEdge} aria-hidden="true" />
+                    {(<>
                     <span className={s.coverTop}>{b.author ?? b.kindLabel}</span>
                     <span className={s.coverTitle} data-long={b.title.length > 22 || undefined} data-xlong={b.title.length > 36 || undefined}>{b.title}</span>
                     <Motif seed={seed} ink={sp.ink} accent={sp.accent ?? sp.ink} />
@@ -216,6 +217,19 @@ export function ShelfCarousel({
                       <span>{sp.byline ?? ""}</span>
                       <span className={s.mark}>{category.split(" ")[0]}</span>
                     </span>
+                    </>)}
+                    {b.cover ? (
+                      // The real cover sits over the drawn one; if it fails to load it hides itself.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className={s.photo}
+                        src={b.cover}
+                        alt=""
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => { e.currentTarget.style.display = "none"; }}
+                      />
+                    ) : null}
                   </motion.button>
                 ) : (
                   <button

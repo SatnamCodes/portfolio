@@ -19,6 +19,7 @@ export type BookData = {
   author?: string;
   source?: { detail?: string; link?: string };
   spine?: Spine;
+  cover?: string;
   variation: BookVariation;
 };
 

@@ -232,3 +232,12 @@
   .coverTitle[data-long] { font-size: 0.8rem !important; }
   .coverTitle[data-xlong] { font-size: 0.7rem !important; }
 }
+
+/* A real cover photo fills the board; the edge and sheen still sit on top. */
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

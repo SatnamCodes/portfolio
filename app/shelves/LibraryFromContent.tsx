@@ -16,6 +16,7 @@ export async function LibraryFromContent() {
     author: meta.author,
     source: meta.published || meta.link ? { detail: meta.published, link: meta.link } : undefined,
     spine: meta.spine,
+    cover: meta.cover,
     variation: bookVariation(slug, {
       orientation: meta.orientation,
       height: meta.spine?.height,
