@@ -16,6 +16,7 @@ import {
 } from "@/lib/reel-physics";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Viewer, type GalleryPhoto } from "./Gallery";
+import { Gear } from "./Gear";
 import s from "./Reels.module.css";
 import { asset } from "@/lib/base-path";
 
@@ -94,6 +95,7 @@ const FilmFrame = memo(function FilmFrame({
       className={s.frame}
       style={{ width }}
       data-photo={index}
+      data-leak={index % 4 === 1 ? "warm" : index % 7 === 3 ? "edge" : undefined}
       tabIndex={real ? 0 : -1}
       aria-hidden={real ? undefined : true}
       aria-label={real ? `${photo.alt} Open photograph.` : undefined}
@@ -101,7 +103,9 @@ const FilmFrame = memo(function FilmFrame({
       onKeyDown={real ? (e) => onKey(index, e) : undefined}
       onClick={() => onOpen(index)}
     >
-      <span className={s.holes} data-edge="top" aria-hidden="true" />
+      <span className={s.holes} data-edge="top" aria-hidden="true">
+        <span className={s.edgeNum}>{((index + 3) % 36) + 1}</span>
+      </span>
       <span className={s.picture}>
         {photo.video ? (
           <ReelVideo src={photo.video} poster={photo.src} focus={photo.frame?.focus} />
@@ -118,7 +122,9 @@ const FilmFrame = memo(function FilmFrame({
         )}
       </span>
       <span className={s.holes} data-edge="bottom" aria-hidden="true">
-        <span className={s.edgeMark}>{pad(index + 1)}A</span>
+        <span className={s.edgeMark}>
+          <span className={s.arrow}>▷</span> {pad(index + 1)}A
+        </span>
       </span>
     </button>
   );
@@ -128,6 +134,10 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
   const reduced = useReducedMotion();
   const n = photos.length;
   const stage = useRef<HTMLDivElement>(null);
+  const gears = useRef<{ el: SVGSVGElement | null; r: number; dir: 1 | -1 }[]>([]);
+  const gear = (k: number, r: number, dir: 1 | -1) => (el: SVGSVGElement | null) => {
+    gears.current[k] = { el, r, dir };
+  };
   const strips = useRef<(HTMLDivElement | null)[]>([]);
   const lineEls = useRef<(HTMLSpanElement | null)[]>([]);
   const realButtons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -245,6 +255,12 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
 
     const render = () => {
       const f = st.film;
+      // The gears are driven by the film: each turns by distance / its own radius.
+      for (const g of gears.current) {
+        if (!g?.el) continue;
+        const deg = ((st.lead.x / g.r) * 180) / Math.PI * g.dir;
+        g.el.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+      }
       const half = el.clientWidth / 2;
       const radius = Math.max(700, el.clientWidth * 0.95);
       [st.lead, st.follow].forEach((reel, si) => {
@@ -429,6 +445,16 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
       <section className={s.reels} aria-label="Traces, as two reels of film">
         {lead}
         <div ref={stage} className={s.stage}>
+          {/* The drive: a sprocket under each end of the gate, each meshed with a smaller pinion. */}
+          <div className={s.drive} aria-hidden="true">
+            {(["left", "right"] as const).map((side, k) => (
+              <div key={side} className={s.assembly} data-side={side}>
+                <Gear ref={gear(k * 3, 62, 1)} id={`g${k}a`} teeth={20} r={62} className={s.sprocket} />
+                <Gear ref={gear(k * 3 + 1, 30, -1)} id={`g${k}b`} teeth={10} r={30} className={s.pinion} />
+                <Gear ref={gear(k * 3 + 2, 20, 1)} id={`g${k}c`} teeth={8} r={20} className={s.idler} />
+              </div>
+            ))}
+          </div>
           {frames.slice(0, 1).map((list, si) => (
             <div
               key={si}

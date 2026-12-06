@@ -100,7 +100,11 @@ export function ShelfCarousel({
   const narrow = width < 640;
   const startAt = useMemo(() => {
     const i = books.findIndex((b) => b.slug === openSlug);
-    return i >= 0 ? i : Math.floor((books.length - 1) / 2);
+    if (i >= 0) return i;
+    // Open on the book nearest the middle that has a real cover, so the shelf leads with one.
+    const mid = Math.floor((books.length - 1) / 2);
+    const withCover = books.map((b, k) => (b.cover ? k : -1)).filter((k) => k >= 0);
+    return withCover.length ? withCover.reduce((a, k) => (Math.abs(k - mid) < Math.abs(a - mid) ? k : a)) : mid;
     // Only the first render picks the starting book.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
