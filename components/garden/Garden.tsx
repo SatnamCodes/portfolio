@@ -74,7 +74,7 @@ export function Garden() {
       });
       bugs = Array.from({ length: W < 640 ? 10 : 22 }, () => {
         const left = Math.random() < 0.5;
-        const ox = left ? rand(10, 170 * scale) : W - rand(10, 170 * scale);
+        const ox = left ? rand(10, Math.min(W * 0.11, 140)) : W - rand(10, Math.min(W * 0.11, 140));
         const oy = H - rand(20, Math.min(H * 0.6, 520));
         return { x: ox, y: oy, vx: 0, vy: 0, ox, oy, seed: rand(0, 100), phase: rand(0, 6.28), speed: rand(0.6, 1.3), flash: 0, head: 0 };
       });
@@ -82,8 +82,8 @@ export function Garden() {
 
     function newTarget(f: Fly) {
       const left = Math.random() < 0.5;
-      const reach = Math.min(W * 0.2, 260);
-      f.tx = left ? rand(30, reach) : W - rand(30, reach);
+      const reach = band();
+      f.tx = left ? rand(24, reach) : W - rand(24, reach);
       f.ty = rand(H * 0.38, H - 50);
       f.hold = rand(1.2, 3.5);
     }
@@ -113,6 +113,11 @@ export function Garden() {
 
 
     let syncX = 0, syncY = 0;
+    // The insects live beside the vines: a band along each side edge, never the middle.
+    const band = () => Math.min(W * 0.13, 170);
+    const inBand = (x: number) => x < band() + 20 || x > W - band() - 20;
+    const clampX = (x: number, nearLeft: boolean) =>
+      nearLeft ? Math.min(Math.max(x, 12), band()) : Math.max(Math.min(x, W - 12), W - band());
 
     function drawDragonfly(f: Fly, sp: number) {
       const L = 30 * f.size * (scale * 0.5 + 0.55);
@@ -359,14 +364,14 @@ export function Garden() {
         if (onScreen && md < 130 && mouse.speed > 450) {
           f.mode = "flee";
           const a = Math.atan2(f.y - mouse.y, f.x - mouse.x) + rand(-0.5, 0.5);
-          f.tx = Math.min(W - 20, Math.max(20, f.x + Math.cos(a) * rand(180, 300)));
-          f.ty = Math.min(H - 30, Math.max(H * 0.25, f.y + Math.sin(a) * rand(120, 220)));
+          f.tx = clampX(f.x + Math.cos(a) * rand(80, 160), f.x < W / 2);
+          f.ty = Math.min(H - 30, Math.max(H * 0.3, f.y + Math.sin(a) * rand(140, 240)));
           f.hold = rand(1.5, 2.5);
-        } else if (onScreen && !curiousTaken && mouse.still > 1.4 && md < 420 && f.mode !== "flee") {
+        } else if (onScreen && !curiousTaken && mouse.still > 1.4 && md < 420 && inBand(mouse.x) && (mouse.x < W / 2) === (f.x < W / 2) && f.mode !== "flee") {
           f.mode = "curious";
           curiousTaken = true;
           const side = f.x < mouse.x ? -1 : 1;
-          f.tx = mouse.x + side * 46 + Math.sin(t * 0.9) * 6;
+          f.tx = clampX(mouse.x + side * 46 + Math.sin(t * 0.9) * 6, mouse.x < W / 2);
           f.ty = mouse.y - 18 + Math.cos(t * 1.3) * 5;
         } else if (f.mode === "curious") {
           f.mode = "hover";
@@ -382,6 +387,8 @@ export function Garden() {
         f.vy += ((f.ty - f.y) * k - f.vy * c) * dt;
         f.x += f.vx * dt + Math.sin(t * 9 + f.hue) * 0.12;
         f.y += f.vy * dt + Math.cos(t * 7 + f.hue) * 0.12;
+        const fl = f.x < W / 2, fx2 = clampX(f.x, fl);
+        if (fx2 !== f.x) { f.x = fx2; f.vx *= -0.3; }
         const sp = Math.hypot(f.vx, f.vy);
         let want = f.ang;
         if (sp > 35) want = Math.atan2(f.vy, f.vx);
@@ -400,7 +407,7 @@ export function Garden() {
           const dx = mouse.x - b.x, dy = mouse.y - b.y, d = Math.hypot(dx, dy) || 1;
           let ax = Math.sin(t * 0.37 * b.speed + b.seed) * 14 + (b.ox - b.x) * 0.25;
           let ay = Math.cos(t * 0.31 * b.speed + b.seed * 1.7) * 10 - 3 + (b.oy - b.y) * 0.25;
-          if (onScreen && d < 260) {
+          if (onScreen && d < 260 && inBand(mouse.x)) {
             if (mouse.speed > 500 && d < 140) { ax -= (dx / d) * 260; ay -= (dy / d) * 260; }
             else if (mouse.still > 0.6) {
               // Orbit at ~40px, each at its own angle.
@@ -413,6 +420,8 @@ export function Garden() {
           b.vx += (ax - b.vx * 1.6) * dt;
           b.vy += (ay - b.vy * 1.6) * dt;
           b.x += b.vx * dt; b.y += b.vy * dt;
+          const bx2 = clampX(b.x, b.ox < W / 2);
+          if (bx2 !== b.x) { b.x = bx2; b.vx *= -0.5; }
           if (Math.hypot(b.vx, b.vy) > 2) b.head = Math.atan2(b.vy, b.vx);
           // Double-flash pattern; synced after a click.
           const cyc = (t * 0.55 * b.speed + b.phase) % 3;
