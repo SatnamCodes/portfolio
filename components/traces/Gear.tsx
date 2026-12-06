@@ -35,6 +35,7 @@ export const Gear = forwardRef<
       width={2 * (r + pad)}
       height={2 * (r + pad)}
       aria-hidden="true"
+      overflow="visible"
     >
       <defs>
         <radialGradient id={`${id}-body`} cx="38%" cy="30%" r="85%">
@@ -79,6 +80,16 @@ export const Gear = forwardRef<
           <stop offset="0.52" stopColor="#fff" stopOpacity="0.08" />
           <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        {/* Brushed metal: noise stretched along one axis, kept faint and grey. */}
+        <filter id={`${id}-brush`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency={`${(0.8 / r).toFixed(4)} ${(9 / r + 0.3).toFixed(3)}`} numOctaves="3" seed={seed + 7} />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.6 0.6 0.6 0 -0.85" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+        <radialGradient id={`${id}-grime`}>
+          <stop offset="0.55" stopColor="#1a1208" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#1a1208" stopOpacity="0" />
+        </radialGradient>
         <clipPath id={`${id}-clip`}>
           <circle r={tip} />
         </clipPath>
@@ -88,6 +99,10 @@ export const Gear = forwardRef<
         {/* The full disc behind the teeth keeps fill-box centred on the axle. */}
         <circle r={tip} fill="none" />
         <polygon points={pts.join(" ")} fill={`url(#${id}-body)`} stroke={m.edge} strokeWidth={r / 90 + 0.6} strokeLinejoin="round" />
+        {/* brushed finish across the face */}
+        <polygon points={pts.join(" ")} fill="#fff" filter={`url(#${id}-brush)`} opacity="0.5" />
+        {/* chamfer: a thin bright bevel just inside the tooth outline */}
+        <polygon points={pts.join(" ")} fill="none" stroke={m.hi} strokeOpacity="0.55" strokeWidth={r / 160 + 0.35} transform={`scale(${(1 - 2.4 / r).toFixed(4)})`} strokeLinejoin="round" />
         <circle r={root * 0.86} fill={`url(#${id}-web)`} />
         <circle r={root * 0.86} fill={`url(#${id}-lathe)`} />
         <circle r={root * 0.86} fill="none" stroke={m.hi} strokeOpacity="0.4" strokeWidth={r / 110 + 0.4} />
@@ -102,7 +117,10 @@ export const Gear = forwardRef<
             </g>
           );
         })}
+        {/* old grease and grime gathered round the hub */}
+        <circle r={root * 0.48} fill={`url(#${id}-grime)`} />
         <circle r={root * 0.3} fill={`url(#${id}-body)`} stroke={m.edge} strokeWidth={r / 120 + 0.4} />
+        <circle r={root * 0.3} fill="none" stroke={m.hi} strokeOpacity="0.45" strokeWidth={r / 200 + 0.3} transform="scale(0.92)" />
         {Array.from({ length: bolts }, (_, i) => {
           const a = (i / bolts) * Math.PI * 2 + 0.3;
           const d = root * 0.21;
@@ -112,8 +130,6 @@ export const Gear = forwardRef<
         <rect x={-root * 0.025} y={-root * 0.16} width={root * 0.05} height={root * 0.08} fill="#0f0b07" />
         {/* Rust over everything that turns. */}
         <polygon points={pts.join(" ")} fill="#000" filter={`url(#${id}-rust)`} />
-        {/* Riders: whatever lives on the gear turns with it. */}
-        <g>{children}</g>
       </g>
 
       {/* The light in the room: a soft hotspot and a sharp streak, fixed while the gear turns. */}
@@ -122,46 +138,127 @@ export const Gear = forwardRef<
         <rect x={-tip} y={-tip} width={2 * tip} height={2 * tip} fill={`url(#${id}-streak)`} />
       </g>
       <circle r={tip} fill="none" stroke="#000" strokeOpacity="0.15" strokeWidth={r / 40} />
+      {/* Riders sit on the gear and keep their place while it turns under them. */}
+      {children}
     </svg>
   );
 });
 
 /**
- * A caterpillar on a gear's rim: it rides the gear and crawls slowly round on its own, its body
- * humping as it goes. Drawn in the gear's coordinates (centre at 0,0); `at` is where it starts, in degrees.
+ * A caterpillar resting on a gear's rim. It stays where it is while the gear turns beneath it, and
+ * crawls: a wave of lifted segments runs from tail to head and the body creeps forward and back.
+ * Drawn in the gear's coordinates (axle at 0,0); `at` is its place on the rim in degrees (−90 = top).
  */
-export function Caterpillar({ at = 0, dur = 120, reverse = false, r }: { at?: number; dur?: number; reverse?: boolean; r?: number }) {
-  // The rim radius comes from the enclosing gear (see data-tip) via CSS var fallback; default sits on the teeth.
-  const rim = r ?? 0;
-  const segs = 9;
-  const to = reverse ? -360 : 360;
+export function Caterpillar({
+  id,
+  at = -90,
+  r = 0,
+  scale = 1,
+  reverse = false,
+  path,
+  dur = 90,
+}: {
+  id: string;
+  at?: number;
+  r?: number;
+  scale?: number;
+  reverse?: boolean;
+  /** Roam along this path (there and back) instead of sitting at a point on a rim. */
+  path?: string;
+  dur?: number;
+}) {
+  const segs = 12;
+  const L = 7.4; // segment spacing
+  const wave = 2.6; // seconds per crawl wave
+  const dir = reverse ? -1 : 1;
   return (
-    <g transform={`rotate(${at})`}>
+    <g transform={path ? undefined : `rotate(${at + 90}) translate(0 ${-r - 1})`} pointerEvents="none">
+      {path && (
+        <animateMotion
+          path={path}
+          dur={`${dur}s`}
+          repeatCount="indefinite"
+          rotate="auto"
+          keyPoints="0;1;1;0;0"
+          keyTimes="0;0.46;0.5;0.96;1"
+          calcMode="linear"
+        />
+      )}
+      {path && (
+        // Turn round at each end of the stem so it always walks head first.
+        <animateTransform attributeName="transform" type="scale" additive="sum" values="1 1;1 1;-1 1;-1 1;1 1" keyTimes="0;0.48;0.48;0.98;0.98" dur={`${dur}s`} repeatCount="indefinite" calcMode="discrete" />
+      )}
+      <g transform={`scale(${dir * scale} ${scale})`}>
+      <defs>
+        <radialGradient id={`${id}-seg`} cx="45%" cy="28%" r="75%">
+          <stop offset="0" stopColor="#d8ec8e" />
+          <stop offset="0.35" stopColor="#8db43f" />
+          <stop offset="0.8" stopColor="#4f7322" />
+          <stop offset="1" stopColor="#2f4813" />
+        </radialGradient>
+        <radialGradient id={`${id}-head`} cx="40%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#c7b26b" />
+          <stop offset="0.5" stopColor="#7a6a2c" />
+          <stop offset="1" stopColor="#3b3112" />
+        </radialGradient>
+        <filter id={`${id}-soft`} x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="1.4" />
+        </filter>
+      </defs>
+      {/* contact shadow on the metal */}
+      <ellipse cx={-L * 0.5} cy="1" rx={(segs * L) / 2 + 2} ry="2.6" fill="#000" opacity="0.35" filter={`url(#${id}-soft)`} />
       <g>
-        <animateTransform attributeName="transform" type="rotate" from="0" to={String(to)} dur={`${dur}s`} repeatCount="indefinite" />
-        <g className="caterpillar" transform={`translate(0 ${-rim})`}>
-          {Array.from({ length: segs }, (_, i) => {
-            const x = (i - segs / 2) * 5.2 * (reverse ? -1 : 1);
-            const head = reverse ? i === 0 : i === segs - 1;
-            return (
-              <g key={i}>
-                <circle cx={x} cy={-4} r={head ? 4.2 : 3.6 - Math.abs(i - segs / 2) * 0.08} fill={head ? "#5d7a2c" : i % 2 ? "#8fb04c" : "#9cbd57"} stroke="#3e5419" strokeWidth="0.6">
-                  <animate attributeName="cy" values="-4;-7.5;-4" dur="1.4s" begin={`${(i / segs) * 1.4}s`} repeatCount="indefinite" />
-                </circle>
-                {!head && <circle cx={x} cy={-5.6} r={0.9} fill="#f2e28a" opacity="0.85">
-                  <animate attributeName="cy" values="-5.6;-9.1;-5.6" dur="1.4s" begin={`${(i / segs) * 1.4}s`} repeatCount="indefinite" />
-                </circle>}
+        <animateTransform attributeName="transform" type="translate" values={`-6 0; 7 0; -6 0`} dur="24s" repeatCount="indefinite" />
+        {Array.from({ length: segs }, (_, k) => {
+          const i = segs - 1 - k; // draw tail first so the head overlaps
+          const x = (i - segs / 2) * L;
+          const head = i === segs - 1;
+          const rx = head ? 5.2 : 5.2 - Math.abs(i - segs * 0.55) * 0.18;
+          const ry = head ? 5 : rx * 0.92;
+          const begin = `${((segs - i) / segs) * wave}s`;
+          const lift = head ? "-6;-7.6;-6" : `-5.4;${-5.4 - 3.4};-5.4`;
+          return (
+            <g key={i}>
+              {/* prolegs on the middle and rear segments, gripping the rim */}
+              {!head && (i < 3 || (i > 5 && i < 10)) && (
+                <path d={`M${x - 1.6} -1.2 q1.6 1.8 3.2 0`} fill="#3f5c1a" stroke="#253810" strokeWidth="0.5" />
+              )}
+              {/* true legs behind the head */}
+              {i >= segs - 4 && i < segs - 1 && (
+                <path d={`M${x} -2 l-0.8 2.2 M${x + 1.2} -2 l0.6 2.2`} stroke="#2b2410" strokeWidth="0.7" strokeLinecap="round" />
+              )}
+              <g>
+                <animateTransform attributeName="transform" type="translate" values={`0 0; 0 ${head ? -1.6 : -3.4}; 0 0`} dur={`${wave}s`} begin={begin} repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1; 0.4 0 0.6 1" />
+                <ellipse cx={x} cy={head ? -6 : -5.4} rx={rx} ry={ry} fill={`url(#${id}-${head ? "head" : "seg"})`} stroke="#2a3f10" strokeWidth="0.45" />
+                {!head && (
+                  <>
+                    {/* fold between segments */}
+                    <path d={`M${x - rx * 0.92} ${-5.4 - ry * 0.1} q${rx * 0.2} ${-ry * 0.9} ${rx * 0.1} ${-ry * 1.6}`} stroke="#33501a" strokeOpacity="0.55" strokeWidth="0.5" fill="none" />
+                    {/* pale lateral stripe and a breathing hole */}
+                    <path d={`M${x - rx * 0.8} -3.4 h${rx * 1.6}`} stroke="#f3f0c8" strokeOpacity="0.85" strokeWidth="0.9" strokeLinecap="round" />
+                    <circle cx={x} cy={-2.6} r="0.55" fill="#1b2a52" />
+                    <circle cx={x - 0.5} cy={-8.4} r="0.85" fill="#f6e98a" opacity="0.9" />
+                    {/* fine hairs */}
+                    <path d={`M${x - 1.8} ${-5.4 - ry} l-0.8 -2.4 M${x + 0.4} ${-5.4 - ry - 0.2} l0.3 -2.6 M${x + 2.2} ${-5.4 - ry} l1 -2.2`} stroke="#e9f2c0" strokeOpacity="0.55" strokeWidth="0.3" strokeLinecap="round" />
+                    {/* gloss */}
+                    <ellipse cx={x - rx * 0.25} cy={-5.4 - ry * 0.5} rx={rx * 0.38} ry={ry * 0.22} fill="#fff" opacity="0.35" />
+                  </>
+                )}
                 {head && (
                   <>
-                    <line x1={x} y1={-7} x2={x + (reverse ? -3 : 3)} y2={-11} stroke="#2e3d12" strokeWidth="0.7" />
-                    <line x1={x - 1.5} y1={-7} x2={x + (reverse ? -5 : 1)} y2={-11.5} stroke="#2e3d12" strokeWidth="0.7" />
-                    <circle cx={x + (reverse ? -1.8 : 1.8)} cy={-4.6} r={0.8} fill="#111" />
+                    <path d={`M${x - 1} -10.4 q2 -1.6 3.4 -0.2`} stroke="#2b2410" strokeWidth="0.5" fill="none" />
+                    <circle cx={x + 2.6} cy={-6.4} r="0.6" fill="#0c0a05" />
+                    <circle cx={x + 3.2} cy={-5.2} r="0.5" fill="#0c0a05" />
+                    <circle cx={x + 2.2} cy={-5} r="0.45" fill="#0c0a05" />
+                    <path d={`M${x + 4.4} -3.6 q1 0.6 0.4 1.6`} stroke="#2b2410" strokeWidth="0.6" fill="none" />
+                    <ellipse cx={x - 1} cy={-8.4} rx="1.8" ry="0.9" fill="#fff" opacity="0.4" />
                   </>
                 )}
               </g>
-            );
-          })}
-        </g>
+            </g>
+          );
+        })}
+      </g>
       </g>
     </g>
   );

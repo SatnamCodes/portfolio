@@ -26,7 +26,7 @@
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  height: calc(var(--frame-h) + 3rem + 120px);
+  height: calc(var(--frame-h) + 3rem + 150px);
   perspective: 1400px;
   perspective-origin: 50% 50%;
   overflow: hidden;
@@ -275,8 +275,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 0;
 }
+.strip { z-index: 1; }
 .assembly {
   position: absolute;
   top: 58%;
@@ -286,7 +287,8 @@
 }
 /* Positions are for the left side; the right side is its mirror image. */
 .assembly[data-side="left"] { left: -170px; }
-.assembly[data-side="right"] { right: -170px; transform: translateY(-50%) scaleX(-1); }
+/* Larger, and further out: the film passes in front of it. */
+.assembly[data-side="right"] { right: -110px; transform: translateY(-50%) scale(-1.25, 1.25); transform-origin: 50% 50%; }
 .sprocket, .idler, .pinion {
   position: absolute;
   filter: drop-shadow(6px 10px 10px rgba(20, 12, 6, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
@@ -322,9 +324,11 @@
   opacity: 0.9;
 }
 @media (max-width: 47.99rem) {
-  .assembly { scale: 0.55; }
-  .assembly[data-side="left"] { left: -200px; }
-  .assembly[data-side="right"] { right: -200px; }
+  .stage { height: calc(var(--frame-h) + 3rem + 120px); }
+  .assembly[data-side="right"] { right: -175px; transform: translateY(-50%) scale(-0.72, 0.72); }
+  .small { scale: 0.78; transform-origin: 50% 0; }
+  .small[data-side="left"] { left: 4%; }
+  .small[data-side="right"] { display: none; }
 }
 .overgrowth {
   position: absolute;
@@ -333,3 +337,21 @@
   pointer-events: none;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
 }
+
+/* The small trains under each end of the gate. */
+/* The sprocket's top teeth reach up into the film's lower perforations, so the film visibly turns it. */
+.small {
+  position: absolute;
+  top: calc(1.5rem + var(--frame-h) - 22px);
+  width: 200px;
+  height: 150px;
+}
+.small[data-side="left"] { left: 12%; }
+.small[data-side="right"] { right: 30%; transform: scaleX(-1); }
+.smallSprocket, .smallPinion, .smallIdler {
+  position: absolute;
+  filter: drop-shadow(3px 5px 5px rgba(20, 12, 6, 0.5));
+}
+.smallSprocket { left: 40px; top: -2px; }
+.smallPinion { left: 6px; top: 78px; }
+.smallIdler { left: 136px; top: 90px; }

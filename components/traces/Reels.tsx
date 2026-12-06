@@ -16,7 +16,7 @@ import {
 } from "@/lib/reel-physics";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Viewer, type GalleryPhoto } from "./Gallery";
-import { Caterpillar, Gear } from "./Gear";
+import { Gear } from "./Gear";
 import { Overgrowth } from "./Overgrowth";
 import s from "./Reels.module.css";
 import { asset } from "@/lib/base-path";
@@ -446,24 +446,26 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
       <section className={s.reels} aria-label="Traces, as two reels of film">
         {lead}
         <div ref={stage} className={s.stage}>
-          {/* The drive: on the right edge, a big sprocket the film runs into, meshed with an idler and
-              a pinion, long since overgrown. */}
+          {/* The drive. Behind the film: a large machine at the right edge, long since overgrown, and
+              under each end of the gate a small sprocket train. All of it turns with the film. */}
           <div className={s.drive} aria-hidden="true">
             <div className={s.assembly} data-side="right">
               <span className={s.mount} />
-              <Gear ref={gear(0, 150, 1)} id="sp0" teeth={36} r={150} metal="steel" rust={0.65} className={s.sprocket}>
-                <Caterpillar at={-70} r={151} />
-                <Caterpillar at={150} dur={140} r={151} />
-              </Gear>
-              <Gear ref={gear(1, 96, -1)} id="id0" teeth={24} r={96} metal="brass" rust={0.45} className={s.idler}>
-                <Caterpillar at={30} dur={110} reverse r={97} />
-              </Gear>
+              <Gear ref={gear(0, 150, 1)} id="sp0" teeth={36} r={150} metal="steel" rust={0.65} className={s.sprocket} />
+              <Gear ref={gear(1, 96, -1)} id="id0" teeth={24} r={96} metal="brass" rust={0.45} className={s.idler} />
               <Gear ref={gear(2, 54, 1)} id="pn0" teeth={14} r={54} metal="steel" rust={0.8} className={s.pinion} />
               <span className={s.axle} data-at="sprocket" />
               <span className={s.axle} data-at="idler" />
               <span className={s.axle} data-at="pinion" />
               <Overgrowth className={s.overgrowth} />
             </div>
+            {(["left", "right"] as const).map((side, k) => (
+              <div key={side} className={s.small} data-side={side}>
+                <Gear ref={gear(3 + k * 3, 62, 1)} id={`ss${k}a`} teeth={20} r={62} metal="brass" rust={0.3} className={s.smallSprocket} />
+                <Gear ref={gear(4 + k * 3, 30, -1)} id={`ss${k}b`} teeth={10} r={30} metal="steel" rust={0.5} className={s.smallPinion} />
+                <Gear ref={gear(5 + k * 3, 20, 1)} id={`ss${k}c`} teeth={8} r={20} metal="steel" rust={0.6} className={s.smallIdler} />
+              </div>
+            ))}
           </div>
           {frames.slice(0, 1).map((list, si) => (
             <div

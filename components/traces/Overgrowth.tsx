@@ -1,3 +1,5 @@
+import { Caterpillar } from "./Gear";
+
 // Vines that have grown over the drive while nobody was running it: woody stems climbing from below,
 // over the sprocket's face and through the bracket, with leaves, tendrils, jasmine and buds.
 // Drawn in the assembly's own box (360 × 420; the sprocket's axle at 158,210).
@@ -151,6 +153,9 @@ export function Overgrowth({ className }: { className?: string }) {
           })}
         </g>
       ))}
+      {/* Caterpillars roam the stems, never the gears: up one stem, turn, and back down. */}
+      <Caterpillar id="cv0" path={STEMS[0].curves.slice(0, 3).map((c, i) => (i ? `C${c[1]} ${c[2]} ${c[3]}` : d(c))).join(" ")} dur={120} scale={1.6} />
+      <Caterpillar id="cv1" path={STEMS[1].curves.slice(0, 3).map((c, i) => (i ? `C${c[1]} ${c[2]} ${c[3]}` : d(c))).join(" ")} dur={150} scale={1.4} />
     </svg>
   );
 }
