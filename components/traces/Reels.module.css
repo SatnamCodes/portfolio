@@ -26,7 +26,7 @@
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  height: calc(var(--frame-h) + 3rem + 150px);
+  height: calc(var(--frame-h) + 3rem + 160px);
   perspective: 1400px;
   perspective-origin: 50% 50%;
   overflow: hidden;
@@ -280,7 +280,7 @@
 .strip { z-index: 1; }
 .assembly {
   position: absolute;
-  top: 58%;
+  top: 50%;
   width: 360px;
   height: 420px;
   transform: translateY(-50%);
@@ -288,7 +288,7 @@
 /* Positions are for the left side; the right side is its mirror image. */
 .assembly[data-side="left"] { left: -170px; }
 /* Larger, and further out: the film passes in front of it. */
-.assembly[data-side="right"] { right: -110px; transform: translateY(-50%) scale(-1.25, 1.25); transform-origin: 50% 50%; }
+.assembly[data-side="right"] { right: -60px; transform: translateY(-50%) scale(-0.92, 0.92); transform-origin: 50% 50%; }
 .sprocket, .idler, .pinion {
   position: absolute;
   filter: drop-shadow(6px 10px 10px rgba(20, 12, 6, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
@@ -324,7 +324,7 @@
   opacity: 0.9;
 }
 @media (max-width: 47.99rem) {
-  .stage { height: calc(var(--frame-h) + 3rem + 120px); }
+  .stage { height: calc(var(--frame-h) + 3rem + 150px); }
   .assembly[data-side="right"] { right: -175px; transform: translateY(-50%) scale(-0.72, 0.72); }
   .small { scale: 0.78; transform-origin: 50% 0; }
   .small[data-side="left"] { left: 4%; }
@@ -347,7 +347,7 @@
   height: 150px;
 }
 .small[data-side="left"] { left: 12%; }
-.small[data-side="right"] { right: 30%; transform: scaleX(-1); }
+.small[data-side="right"] { right: 19%; transform: scaleX(-1); }
 .smallSprocket, .smallPinion, .smallIdler {
   position: absolute;
   filter: drop-shadow(3px 5px 5px rgba(20, 12, 6, 0.5));
@@ -355,3 +355,33 @@
 .smallSprocket { left: 40px; top: -2px; }
 .smallPinion { left: 6px; top: 78px; }
 .smallIdler { left: 136px; top: 90px; }
+
+/* The caption lives inside the stage now, in the gap under the film, so it is on screen with it. */
+.caption {
+  position: absolute;
+  left: 50%;
+  top: calc(1.5rem + var(--frame-h) + 0.6rem);
+  transform: translateX(-50%);
+  width: min(24rem, 28vw);
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  z-index: 2;
+  pointer-events: none;
+}
+.caption .details { min-height: 0; width: 100%; }
+.caption .hint { font-size: 10px; }
+@media (max-width: 47.99rem) {
+  .caption { width: 100%; padding: 0 36% 0 var(--gutter); top: calc(1.5rem + var(--frame-h) + 0.4rem); left: 0; transform: none; }
+  .small { display: none; }
+}
+
+.rider {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3));
+}

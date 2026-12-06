@@ -172,7 +172,7 @@ export function Caterpillar({
   const wave = 2.6; // seconds per crawl wave
   const dir = reverse ? -1 : 1;
   return (
-    <g transform={path ? undefined : `rotate(${at + 90}) translate(0 ${-r - 1})`} pointerEvents="none">
+    <g transform={path ? undefined : `rotate(${at + 90}) translate(0 ${-r - 1})`} pointerEvents="none" data-caterpillar={path ? "" : undefined}>
       {path && (
         <animateMotion
           path={path}

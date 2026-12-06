@@ -9,9 +9,10 @@ import s from "./Garden.module.css";
 // cursor, and, at night, fireflies that circle it.
 // One fixed canvas, no pointer events, nothing over the reading column.
 
-type Orn = { i: number; kind: "leaf" | "flower" | "bud"; dir: number; len: number; ang: number; r: number; ph: number };
+type Orn = { i: number; kind: "leaf" | "flower" | "bud" | "wild"; hue?: string; dir: number; len: number; ang: number; r: number; ph: number };
 type Vine = { x0: number; side: 1 | -1; h: number; ph: number; ph2: number; n: number; push: number[]; vel: number[]; orn: Orn[] };
 type Fly = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; hold: number; ang: number; wing: number; hue: number; mode: "hover" | "curious" | "flee"; size: number };
+type Butterfly = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; wing: number; hue: string; size: number; rest: number; scare: number };
 type Bug = { x: number; y: number; vx: number; vy: number; ox: number; oy: number; seed: number; phase: number; speed: number; flash: number; head: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -47,6 +48,10 @@ export function Garden() {
             orn.push({ i, kind: j === 2 ? "bud" : "flower", dir: Math.random() < 0.35 ? -side : side, len: rand(5, 10) * scale, ang: rand(-0.7, 0.7), r: rand(5.5, 7.5) * scale, ph: rand(0, 6.28) });
         }
       }
+      // Small pastel wildflowers among the jasmine, seen by day.
+      const WILD = ["#cdb6e6", "#f3c1a8", "#b9d3ec", "#f2dc9b", "#e9b7cf"];
+      for (let i = 6; i < n - 2; i += 5 + Math.floor(Math.random() * 6))
+        orn.push({ i, kind: "wild", hue: WILD[Math.floor(Math.random() * WILD.length)], dir: Math.random() < 0.5 ? 1 : -1, len: rand(4, 8) * scale, ang: rand(-0.6, 0.6), r: rand(3.2, 4.6) * scale, ph: rand(0, 6.28) });
       orn.push({ i: n - 1, kind: "flower", dir: side, len: 6 * scale, ang: -0.6, r: 7 * scale, ph: rand(0, 6.28) });
       return { x0, side, h, ph: rand(0, 6.28), ph2: rand(0, 6.28), n, push: new Array(n).fill(0), vel: new Array(n).fill(0), orn };
     }
@@ -71,6 +76,11 @@ export function Garden() {
       flies = Array.from({ length: n }, (_, i) => {
         const x = i ? W - 90 : 90, y = H * 0.7;
         return { x, y, vx: 0, vy: 0, tx: x, ty: y, hold: rand(0.5, 2), ang: -Math.PI / 2, wing: 0, hue: i ? 168 : 205, mode: "hover" as const, size: rand(0.95, 1.1) };
+      });
+      butterflies = Array.from({ length: W < 640 ? 2 : 4 }, (_, i) => {
+        const b: Butterfly = { x: i % 2 ? W - 60 : 60, y: H * 0.6, vx: 0, vy: 0, tx: 0, ty: 0, wing: rand(0, 6), hue: BFLY[i % BFLY.length], size: rand(0.85, 1.15), rest: rand(1, 3), scare: 0 };
+        bflyTarget(b);
+        return b;
       });
       bugs = Array.from({ length: W < 640 ? 10 : 22 }, () => {
         const left = Math.random() < 0.5;
@@ -113,6 +123,53 @@ export function Garden() {
 
 
     let syncX = 0, syncY = 0;
+    let butterflies: Butterfly[] = [];
+    const BFLY = ["#f4d3a1", "#cfe0f3", "#e8c9e6", "#fbe6a6"];
+    function bflyTarget(b: Butterfly) {
+      const left = Math.random() < 0.5, reach = band();
+      b.tx = left ? rand(16, reach) : W - rand(16, reach);
+      b.ty = rand(H * 0.3, H - 40);
+    }
+    function drawButterfly(b: Butterfly) {
+      const flap = Math.abs(Math.sin(b.wing));
+      const s = b.size;
+      ctx!.save();
+      ctx!.translate(b.x, b.y);
+      ctx!.rotate(Math.max(-0.6, Math.min(0.6, b.vx / 300)));
+      for (const side of [-1, 1]) {
+        ctx!.save();
+        ctx!.scale(side * (0.25 + 0.75 * flap), 1);
+        ctx!.beginPath();
+        ctx!.ellipse(4.2 * s, -3 * s, 4.6 * s, 3.6 * s, -0.5, 0, Math.PI * 2);
+        ctx!.fillStyle = b.hue;
+        ctx!.fill();
+        ctx!.beginPath();
+        ctx!.ellipse(3.2 * s, 2.6 * s, 3 * s, 2.4 * s, 0.6, 0, Math.PI * 2);
+        ctx!.fill();
+        ctx!.strokeStyle = "rgba(90,70,60,0.45)";
+        ctx!.lineWidth = 0.5;
+        ctx!.stroke();
+        ctx!.beginPath();
+        ctx!.arc(5.6 * s, -3.8 * s, 0.9 * s, 0, Math.PI * 2);
+        ctx!.fillStyle = "rgba(90,70,60,0.35)";
+        ctx!.fill();
+        ctx!.restore();
+      }
+      ctx!.strokeStyle = "#5a4636";
+      ctx!.lineWidth = 1.1;
+      ctx!.beginPath();
+      ctx!.moveTo(0, -3.5 * s);
+      ctx!.lineTo(0, 4 * s);
+      ctx!.stroke();
+      ctx!.lineWidth = 0.4;
+      ctx!.beginPath();
+      ctx!.moveTo(0, -3.5 * s);
+      ctx!.quadraticCurveTo(-1.5 * s, -7 * s, -2.4 * s, -7.6 * s);
+      ctx!.moveTo(0, -3.5 * s);
+      ctx!.quadraticCurveTo(1.5 * s, -7 * s, 2.4 * s, -7.6 * s);
+      ctx!.stroke();
+      ctx!.restore();
+    }
     // The insects live beside the vines: a band along each side edge, never the middle.
     const band = () => Math.min(W * 0.13, 170);
     const inBand = (x: number) => x < band() + 20 || x > W - band() - 20;
@@ -325,6 +382,27 @@ export function Garden() {
           ctx!.strokeStyle = stem;
           ctx!.lineWidth = 0.7;
           ctx!.stroke();
+          if (o.kind === "wild") {
+            const day = 1 - night;
+            if (day < 0.03) continue;
+            ctx!.save();
+            ctx!.globalAlpha = day;
+            ctx!.translate(fx, fy);
+            ctx!.rotate(o.ph + sway);
+            for (let k = 0; k < 5; k++) {
+              ctx!.rotate((Math.PI * 2) / 5);
+              ctx!.beginPath();
+              ctx!.ellipse(0, -o.r * 0.55, o.r * 0.42, o.r * 0.58, 0, 0, Math.PI * 2);
+              ctx!.fillStyle = o.hue!;
+              ctx!.fill();
+            }
+            ctx!.beginPath();
+            ctx!.arc(0, 0, o.r * 0.22, 0, Math.PI * 2);
+            ctx!.fillStyle = "#f7e7a6";
+            ctx!.fill();
+            ctx!.restore();
+            continue;
+          }
           if (o.kind === "bud") {
             ctx!.save();
             ctx!.translate(fx, fy);
@@ -361,7 +439,7 @@ export function Garden() {
       let curiousTaken = false;
       for (const f of flies) {
         const md = Math.hypot(f.x - mouse.x, f.y - mouse.y);
-        if (onScreen && md < 130 && mouse.speed > 450) {
+        if (onScreen && md < 175 && (mouse.speed > 140 || md < 70)) {
           f.mode = "flee";
           const a = Math.atan2(f.y - mouse.y, f.x - mouse.x) + rand(-0.5, 0.5);
           f.tx = clampX(f.x + Math.cos(a) * rand(80, 160), f.x < W / 2);
@@ -398,6 +476,33 @@ export function Garden() {
         f.ang += da * Math.min(1, dt * 8);
         f.wing += dt * (sp > 35 ? 95 : 70);
         drawDragonfly(f, sp);
+      }
+
+      // Butterflies, by day: they drift and flutter between the vines and bolt from the slightest
+      // approach of the cursor.
+      const day = 1 - night;
+      if (day > 0.05) {
+        ctx!.globalAlpha = day;
+        for (const b of butterflies) {
+          const md = Math.hypot(b.x - mouse.x, b.y - mouse.y);
+          if (onScreen && md < 150) {
+            b.scare = 1.2;
+            const a = Math.atan2(b.y - mouse.y, b.x - mouse.x);
+            b.tx = clampX(b.x + Math.cos(a) * 160, b.x < W / 2);
+            b.ty = Math.max(H * 0.25, Math.min(H - 30, b.y + Math.sin(a) * 140 - 40));
+          }
+          b.scare = Math.max(0, b.scare - dt);
+          b.rest -= dt;
+          if (b.rest <= 0 && Math.hypot(b.tx - b.x, b.ty - b.y) < 12) { bflyTarget(b); b.rest = rand(1.5, 4); }
+          const k = b.scare > 0 ? 7 : 1.6;
+          b.vx += ((b.tx - b.x) * k - b.vx * (b.scare > 0 ? 3 : 1.8)) * dt + Math.sin(t * 3 + b.size * 9) * 30 * dt;
+          b.vy += ((b.ty - b.y) * k - b.vy * (b.scare > 0 ? 3 : 1.8)) * dt + Math.cos(t * 4.2 + b.size * 5) * 40 * dt;
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          b.x = clampX(b.x, b.x < W / 2);
+          b.wing += dt * (b.scare > 0 ? 38 : 14);
+          drawButterfly(b);
+        }
+        ctx!.globalAlpha = 1;
       }
 
       // Fireflies, only after dark. They wander slowly and flash in pairs; a resting cursor is a

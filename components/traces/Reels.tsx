@@ -18,6 +18,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Viewer, type GalleryPhoto } from "./Gallery";
 import { Gear } from "./Gear";
 import { Overgrowth } from "./Overgrowth";
+import { CaterpillarRider } from "./CaterpillarRider";
 import s from "./Reels.module.css";
 import { asset } from "@/lib/base-path";
 
@@ -459,13 +460,36 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
               <span className={s.axle} data-at="pinion" />
               <Overgrowth className={s.overgrowth} />
             </div>
-            {(["left", "right"] as const).map((side, k) => (
-              <div key={side} className={s.small} data-side={side}>
-                <Gear ref={gear(3 + k * 3, 62, 1)} id={`ss${k}a`} teeth={20} r={62} metal="brass" rust={0.3} className={s.smallSprocket} />
-                <Gear ref={gear(4 + k * 3, 30, -1)} id={`ss${k}b`} teeth={10} r={30} metal="steel" rust={0.5} className={s.smallPinion} />
-                <Gear ref={gear(5 + k * 3, 20, 1)} id={`ss${k}c`} teeth={8} r={20} metal="steel" rust={0.6} className={s.smallIdler} />
-              </div>
-            ))}
+            {(["left", "right"] as const).map((side, k) => {
+              // The right train is drawn mirrored, which reverses how it appears to turn; the left
+              // one turns the other way so both sprockets roll with the film above them.
+              const d: 1 | -1 = side === "left" ? -1 : 1;
+              return (
+                <div key={side} className={s.small} data-side={side}>
+                  <Gear ref={gear(3 + k * 3, 62, d)} id={`ss${k}a`} teeth={20} r={62} metal="brass" rust={0.3} className={s.smallSprocket} />
+                  <Gear ref={gear(4 + k * 3, 30, (-d) as 1 | -1)} id={`ss${k}b`} teeth={10} r={30} metal="steel" rust={0.5} className={s.smallPinion} />
+                  <Gear ref={gear(5 + k * 3, 20, d)} id={`ss${k}c`} teeth={8} r={20} metal="steel" rust={0.6} className={s.smallIdler} />
+                </div>
+              );
+            })}
+          </div>
+          {/* Caption sits in the open space under the film, between the gear trains. */}
+          <div className={s.caption}>
+        <p className={s.hint} aria-hidden="true">
+              Scroll or drag the film
+            </p>
+            <div className={s.details} aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <span
+                  key={i}
+                  ref={(el) => {
+                    lineEls.current[i] = el;
+                  }}
+                  className={s.line}
+                  data-line={i}
+                />
+              ))}
+            </div>
           </div>
           {frames.slice(0, 1).map((list, si) => (
             <div
@@ -498,21 +522,7 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
           ))}
         </div>
 
-        <p className={s.hint} aria-hidden="true">
-          Scroll or drag the film
-        </p>
-        <div className={s.details} aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <span
-              key={i}
-              ref={(el) => {
-                lineEls.current[i] = el;
-              }}
-              className={s.line}
-              data-line={i}
-            />
-          ))}
-        </div>
+        <CaterpillarRider />
         <p className="visually-hidden" aria-live="polite">
           {announce}
         </p>
