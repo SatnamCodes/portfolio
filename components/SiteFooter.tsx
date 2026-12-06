@@ -64,9 +64,12 @@ export function SiteFooter() {
           still={scene.still}
           tall={scene.tall}
           label={scene.label}
-          extra={scene.prefix === "/research" ? <Happie className={s.happie} /> : undefined}
         />
       )}
+      {/* Happie stands on the footer's line on every page. */}
+      <div className={s.ledge} data-side={pathname.startsWith("/shelves") ? "left" : undefined}>
+        <Happie className={s.happie} />
+      </div>
       <FooterLinks className={s.bar} />
     </footer>
   );

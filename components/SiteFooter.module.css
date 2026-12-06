@@ -10,15 +10,19 @@
   position: relative;
 }
 /* Happie stands on the desk line beside the chalkboard. */
+.ledge {
+  position: relative;
+  height: 0;
+}
 .happie {
   position: absolute;
   right: 14%;
   bottom: -1px;
-  height: 92%;
+  height: 8.7rem;
   width: auto;
 }
 @media (max-width: 47.99rem) {
-  .happie { right: 6%; height: 80%; }
+  .happie { right: 6%; height: 7rem; }
 }
 
 .scene[data-tall] {
@@ -63,3 +67,6 @@
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
+
+/* Where a scene already stands on the right, Happie takes the left. */
+.ledge[data-side="left"] .happie { right: auto; left: 14%; }
