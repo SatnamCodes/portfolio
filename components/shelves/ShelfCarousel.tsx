@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BookData } from "./Library";
 import s from "./carousel.module.css";
@@ -124,9 +124,30 @@ export function ShelfCarousel({
     const h = b.spine?.height ?? b.variation.height;
     return Math.round(coverH * (0.8 + ((h - 100) / 140) * 0.17));
   };
-  const widths = books.map((b, i) => (i === active ? coverW : spineW(b)));
+  // Every book is a box: spine T wide, cover C deep, the same height on both faces. C follows the
+  // real cover's proportions once its image has loaded, so the photo is never cropped.
+  const [aspects, setAspects] = useState<Record<string, number>>({});
+  const faceW = (b: BookData) => Math.round(spineH(b) * Math.min(0.86, Math.max(0.6, aspects[b.slug] ?? 0.7)));
+  // A book is a spine and a cover joined at one edge (the hinge). On the shelf the spine faces us and
+  // the cover runs straight back; pulled out, the spine swings back to a sliver and the cover swings
+  // round to face us, nearly square.
+  const SPINE_BACK = 76, COVER_TILT = 10;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const sliver = (b: BookData) => spineW(b) * Math.cos(rad(SPINE_BACK));
+  const footprint = (b: BookData, turned: boolean) =>
+    turned
+      ? { w: Math.round(sliver(b) + faceW(b) * Math.cos(rad(COVER_TILT))) + 2, c: 0 }
+      : { w: spineW(b), c: 0 };
+  const widths = books.map((b, i) => footprint(b, i === active).w);
   const before = widths.slice(0, active).reduce((a, w) => a + w + gap, 0);
-  const x = width / 2 - (before + coverW / 2);
+  const x = width / 2 - (before + widths[active] / 2);
+  void coverW;
+  // Springs for the whole shelf: books overshoot a touch and settle, like real weight.
+  const spring = reduced ? { duration: 0 } : { type: "spring" as const, stiffness: 120, damping: 17, mass: 1 };
+  // The pulled-out book follows the cursor a little, on a soft spring.
+  const tiltX = useSpring(useMotionValue(0), { stiffness: 150, damping: 14 });
+  const tiltY = useSpring(useMotionValue(0), { stiffness: 150, damping: 14 });
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Sideways drag on the row.
   const drag = useRef<{ x: number; at: number } | null>(null);
@@ -171,7 +192,7 @@ export function ShelfCarousel({
           style={{ gap }}
           initial={false}
           animate={{ x }}
-          transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}
+          transition={spring}
         >
           {books.map((b, i) => {
             const sp = { ...FALLBACK, ...b.spine };
@@ -189,65 +210,113 @@ export function ShelfCarousel({
                 key={b.slug}
                 className={s.slot}
                 initial={false}
-                animate={{ width: widths[i], height: isActive ? coverH : spineH(b) }}
-                transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}
+                animate={{
+                  width: widths[i],
+                  // Neighbours of a pulled-out book lean away into the gap it left.
+                  rotate: reduced ? 0 : i === active - 1 ? -2.2 : i === active + 1 ? 2.2 : 0,
+                }}
+                transition={spring}
+                style={{ height: spineH(b), transformOrigin: i < active ? "0% 100%" : "100% 100%" }}
+                data-active={isActive || undefined}
               >
-                {isActive ? (
-                  <motion.button
-                    ref={(el) => registerButton(b.slug, el)}
-                    type="button"
-                    className={s.cover}
-                    data-serif={sp.type !== "sans" || undefined}
-                    style={{ ...style, opacity: isOpen ? 0 : 1 }}
-                    layoutId={reduced || isOpen ? undefined : `book-${b.slug}`}
-                    initial={reduced ? false : { rotateY: -70, opacity: 0.4 }}
-                    animate={{ rotateY: -9, opacity: isOpen ? 0 : 1 }}
-                    whileHover={reduced ? undefined : { rotateY: -3, y: -4 }}
-                    transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}
-                    disabled={!interactive}
-                    aria-label={`Open notes: ${b.title}${b.author ? `, ${b.author}` : ""}`}
-                    onClick={() => { if (!moved.current) onOpen(b.slug); }}
+                <span className={s.contact} aria-hidden="true" />
+                <button
+                  ref={isActive ? (el) => registerButton(b.slug, el) : undefined}
+                  type="button"
+                  className={s.bookBtn}
+                  disabled={!interactive}
+                  tabIndex={isActive || Math.abs(i - active) === 1 ? 0 : -1}
+                  aria-label={isActive ? `Open notes: ${b.title}${b.author ? `, ${b.author}` : ""}` : `Bring forward: ${b.title}`}
+                  onClick={() => {
+                    if (moved.current) return;
+                    if (isActive) onOpen(b.slug);
+                    else go(i);
+                  }}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "mouse" || isActive || drag.current) return;
+                    hoverTimer.current = setTimeout(() => go(i), 220);
+                  }}
+                  onPointerLeave={() => {
+                    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+                    if (isActive) { tiltX.set(0); tiltY.set(0); }
+                  }}
+                  onPointerMove={(e) => {
+                    if (!isActive || reduced || e.pointerType !== "mouse") return;
+                    const r = e.currentTarget.getBoundingClientRect();
+                    tiltY.set(((e.clientX - r.left) / r.width - 0.5) * 14);
+                    tiltX.set(-((e.clientY - r.top) / r.height - 0.5) * 10);
+                  }}
+                >
+                  {isActive && <motion.span className={s.cast} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: isOpen ? 0 : 1 }} transition={{ duration: 0.6, delay: 0.15 }} />}
+                  {/* Where the notes open from: a flat stand-in the size of the turned cover. */}
+                  {isActive && !reduced && !isOpen && (
+                    <motion.span layoutId={`book-${b.slug}`} className={s.anchor} />
+                  )}
+                  <motion.span
+                    className={s.tilt}
+                    style={isActive ? { rotateX: tiltX, rotateY: tiltY } : undefined}
                   >
-                    <span className={s.coverEdge} aria-hidden="true" />
-                    {(<>
-                    <span className={s.coverTop}>{b.author ?? b.kindLabel}</span>
-                    <span className={s.coverTitle} data-long={b.title.length > 22 || undefined} data-xlong={b.title.length > 36 || undefined}>{b.title}</span>
-                    <Motif seed={seed} ink={sp.ink} accent={sp.accent ?? sp.ink} />
-                    <span className={s.coverFoot}>
-                      <span>{sp.byline ?? ""}</span>
-                      <span className={s.mark}>{category.split(" ")[0]}</span>
-                    </span>
-                    </>)}
-                    {b.cover ? (
-                      // The real cover sits over the drawn one; if it fails to load it hides itself.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        className={s.photo}
-                        src={b.cover}
-                        alt=""
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => { e.currentTarget.style.display = "none"; }}
-                      />
-                    ) : null}
-                  </motion.button>
-                ) : (
-                  <button
-                    type="button"
-                    className={s.spine}
-                    data-serif={sp.type !== "sans" || undefined}
+                  {/* The hinge: where spine and cover meet. */}
+                  <motion.span
+                    className={s.hinge}
+                    initial={false}
+                    animate={{ left: isActive ? sliver(b) : spineW(b), y: isActive ? -6 : 0, opacity: isOpen ? 0 : 1 }}
+                    transition={spring}
                     style={style}
-                    disabled={!interactive}
-                    tabIndex={Math.abs(i - active) === 1 ? 0 : -1}
-                    aria-label={`Bring forward: ${b.title}`}
-                    onClick={() => { if (!moved.current) go(i); }}
                   >
-                    <span className={s.band} aria-hidden="true" />
-                    <span className={s.spineTitle}>{label}</span>
-                    <span className={s.spineFoot}>{sp.byline ?? ""}</span>
-                    <span className={s.band} data-foot="" aria-hidden="true" />
-                  </button>
-                )}
+                    <motion.span
+                      className={`${s.face} ${s.spine}`}
+                      data-serif={sp.type !== "sans" || undefined}
+                      initial={false}
+                      animate={{ rotateY: isActive ? -SPINE_BACK : 0 }}
+                      transition={spring}
+                      style={{ width: spineW(b), right: 0, transformOrigin: "100% 50%" }}
+                    >
+                      <span className={s.band} aria-hidden="true" />
+                      <span className={s.spineTitle}>{label}</span>
+                      <span className={s.spineFoot}>{sp.byline ?? ""}</span>
+                      <span className={s.band} data-foot="" aria-hidden="true" />
+                      <motion.span className={s.shade} aria-hidden="true" initial={false} animate={{ opacity: isActive ? 0.5 : 0 }} transition={spring} />
+                    </motion.span>
+                    <motion.span
+                      className={`${s.face} ${s.cover}`}
+                      data-serif={sp.type !== "sans" || undefined}
+                      initial={false}
+                      animate={{ rotateY: isActive ? COVER_TILT : 90 }}
+                      transition={spring}
+                      style={{ width: faceW(b), left: 0, transformOrigin: "0% 50%" }}
+                    >
+                      <span className={s.coverEdge} aria-hidden="true" />
+                      <span className={s.coverTop}>{b.author ?? b.kindLabel}</span>
+                      <span className={s.coverTitle} data-long={b.title.length > 22 || undefined} data-xlong={b.title.length > 36 || undefined}>{b.title}</span>
+                      <Motif seed={seed} ink={sp.ink} accent={sp.accent ?? sp.ink} />
+                      <span className={s.coverFoot}>
+                        <span>{sp.byline ?? ""}</span>
+                        <span className={s.mark}>{category.split(" ")[0]}</span>
+                      </span>
+                      {b.cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          className={s.photo}
+                          src={b.cover}
+                          alt=""
+                          loading={Math.abs(i - active) < 4 ? "eager" : "lazy"}
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onLoad={(e) => {
+                            const im = e.currentTarget;
+                            if (im.naturalWidth > 1 && im.naturalHeight > 1) {
+                              const r = im.naturalWidth / im.naturalHeight;
+                              setAspects((a) => (a[b.slug] ? a : { ...a, [b.slug]: r }));
+                            }
+                          }}
+                          onError={(e) => { e.currentTarget.style.display = "none"; }}
+                        />
+                      ) : null}
+                    </motion.span>
+                  </motion.span>
+                  </motion.span>
+                </button>
               </motion.li>
             );
           })}
