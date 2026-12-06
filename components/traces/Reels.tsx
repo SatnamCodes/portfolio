@@ -16,7 +16,8 @@ import {
 } from "@/lib/reel-physics";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Viewer, type GalleryPhoto } from "./Gallery";
-import { Gear } from "./Gear";
+import { Caterpillar, Gear } from "./Gear";
+import { Overgrowth } from "./Overgrowth";
 import s from "./Reels.module.css";
 import { asset } from "@/lib/base-path";
 
@@ -134,8 +135,8 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
   const reduced = useReducedMotion();
   const n = photos.length;
   const stage = useRef<HTMLDivElement>(null);
-  const gears = useRef<{ el: SVGSVGElement | null; r: number; dir: 1 | -1 }[]>([]);
-  const gear = (k: number, r: number, dir: 1 | -1) => (el: SVGSVGElement | null) => {
+  const gears = useRef<{ el: SVGGElement | null; r: number; dir: 1 | -1 }[]>([]);
+  const gear = (k: number, r: number, dir: 1 | -1) => (el: SVGGElement | null) => {
     gears.current[k] = { el, r, dir };
   };
   const strips = useRef<(HTMLDivElement | null)[]>([]);
@@ -445,15 +446,24 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
       <section className={s.reels} aria-label="Traces, as two reels of film">
         {lead}
         <div ref={stage} className={s.stage}>
-          {/* The drive: a sprocket under each end of the gate, each meshed with a smaller pinion. */}
+          {/* The drive: on the right edge, a big sprocket the film runs into, meshed with an idler and
+              a pinion, long since overgrown. */}
           <div className={s.drive} aria-hidden="true">
-            {(["left", "right"] as const).map((side, k) => (
-              <div key={side} className={s.assembly} data-side={side}>
-                <Gear ref={gear(k * 3, 62, 1)} id={`g${k}a`} teeth={20} r={62} className={s.sprocket} />
-                <Gear ref={gear(k * 3 + 1, 30, -1)} id={`g${k}b`} teeth={10} r={30} className={s.pinion} />
-                <Gear ref={gear(k * 3 + 2, 20, 1)} id={`g${k}c`} teeth={8} r={20} className={s.idler} />
-              </div>
-            ))}
+            <div className={s.assembly} data-side="right">
+              <span className={s.mount} />
+              <Gear ref={gear(0, 150, 1)} id="sp0" teeth={36} r={150} metal="steel" rust={0.65} className={s.sprocket}>
+                <Caterpillar at={-70} r={151} />
+                <Caterpillar at={150} dur={140} r={151} />
+              </Gear>
+              <Gear ref={gear(1, 96, -1)} id="id0" teeth={24} r={96} metal="brass" rust={0.45} className={s.idler}>
+                <Caterpillar at={30} dur={110} reverse r={97} />
+              </Gear>
+              <Gear ref={gear(2, 54, 1)} id="pn0" teeth={14} r={54} metal="steel" rust={0.8} className={s.pinion} />
+              <span className={s.axle} data-at="sprocket" />
+              <span className={s.axle} data-at="idler" />
+              <span className={s.axle} data-at="pinion" />
+              <Overgrowth className={s.overgrowth} />
+            </div>
           </div>
           {frames.slice(0, 1).map((list, si) => (
             <div

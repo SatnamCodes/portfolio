@@ -26,7 +26,7 @@
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  height: calc(var(--frame-h) + 3rem + 70px);
+  height: calc(var(--frame-h) + 3rem + 120px);
   perspective: 1400px;
   perspective-origin: 50% 50%;
   overflow: hidden;
@@ -269,28 +269,67 @@
     radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60, 35, 10, 0.25));
 }
 
-/* ---- The drive gears ----------------------------------------------------------------------- */
+/* ---- The drive ------------------------------------------------------------------------------ */
+/* Big machinery at both edges of the window, in front of the film's ends, so the film runs into it. */
 .drive {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform: translateZ(-60px);
-  z-index: 0;
+  z-index: 3;
 }
 .assembly {
   position: absolute;
-  bottom: 0;
-  width: 200px;
-  height: 140px;
+  top: 58%;
+  width: 360px;
+  height: 420px;
+  transform: translateY(-50%);
 }
-.assembly[data-side="left"] { left: 14%; }
-.assembly[data-side="right"] { right: 14%; transform: scaleX(-1); }
-.sprocket, .pinion, .idler {
+/* Positions are for the left side; the right side is its mirror image. */
+.assembly[data-side="left"] { left: -170px; }
+.assembly[data-side="right"] { right: -170px; transform: translateY(-50%) scaleX(-1); }
+.sprocket, .idler, .pinion {
   position: absolute;
-  filter: drop-shadow(0 4px 5px rgba(30, 18, 12, 0.45));
-  will-change: transform;
+  filter: drop-shadow(6px 10px 10px rgba(20, 12, 6, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
-/* Sprocket teeth meet the film's lower edge; the pinion and idler mesh below and to the side. */
-.sprocket { left: 40px; top: -6px; }
-.pinion { left: 6px; top: 74px; }
-.idler { left: 136px; top: 86px; }
+/* Sprocket centre (158, 210); idler meshes up-right, pinion down-right of it. */
+.sprocket { left: 0; top: 52px; }
+.idler { left: 222px; top: -40px; }
+.pinion { left: 230px; top: 276px; }
+.axle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0eee8, #6d6a62 55%, #1d1b17);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+.axle[data-at="sprocket"] { left: 158px; top: 210px; width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+.axle[data-at="idler"] { left: 326px; top: 64px; }
+.axle[data-at="pinion"] { left: 292px; top: 338px; }
+/* A cast bracket the three axles hang from. */
+.mount {
+  position: absolute;
+  left: 150px;
+  top: 34px;
+  width: 26px;
+  height: 312px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #2a2722, #6f6b62 40%, #3a362f);
+  transform: rotate(-12deg);
+  transform-origin: 50% 50%;
+  box-shadow: 4px 8px 12px rgba(0, 0, 0, 0.45);
+  opacity: 0.9;
+}
+@media (max-width: 47.99rem) {
+  .assembly { scale: 0.55; }
+  .assembly[data-side="left"] { left: -200px; }
+  .assembly[data-side="right"] { right: -200px; }
+}
+.overgrowth {
+  position: absolute;
+  left: 0;
+  top: -20px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
