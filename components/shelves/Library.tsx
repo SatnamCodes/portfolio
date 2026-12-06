@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { BookVariation } from "@/lib/book-variation";
 import type { Spine } from "@/lib/content";
-import { BookSymbols, Shelf } from "./Shelf";
+import { BookSymbols } from "./Shelf";
+import { ShelfCarousel } from "./ShelfCarousel";
 import { ReadingView } from "./ReadingView";
 import s from "./shelves.module.css";
 
@@ -94,8 +95,8 @@ export function Library({
     <MotionConfig reducedMotion="user">
       <BookSymbols />
       <div className={s.library}>
-        {byCategory.map(([category, shelfBooks]) => (
-          <Shelf
+        {byCategory.filter(([, b]) => b.length > 0).map(([category, shelfBooks]) => (
+          <ShelfCarousel
             key={category}
             category={category}
             books={shelfBooks}
