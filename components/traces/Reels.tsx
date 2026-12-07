@@ -16,6 +16,9 @@ import {
 } from "@/lib/reel-physics";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Viewer, type GalleryPhoto } from "./Gallery";
+import { Gears3D } from "./Gears3D";
+import { Overgrowth } from "./Overgrowth";
+import { CaterpillarRider } from "./CaterpillarRider";
 import s from "./Reels.module.css";
 
 import { asset } from "@/lib/base-path";
@@ -448,6 +451,14 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
       <section className={s.reels} aria-label="Traces, as two reels of film">
         {lead}
         <div ref={stage} className={s.stage}>
+          {/* The drive. Behind the film: a large machine at the right edge, long since overgrown, and
+              under each end of the gate a small sprocket train. All of it turns with the film. */}
+          <div className={s.drive} aria-hidden="true">
+            <div className={s.assembly} data-side="right">
+              <Gears3D drive={drive} className={s.gears3d} />
+              <Overgrowth className={s.overgrowth} />
+            </div>
+          </div>
           {/* Caption sits in the open space under the film, between the gear trains. */}
           <div className={s.caption}>
         <p className={s.hint} aria-hidden="true">
@@ -497,6 +508,7 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
           ))}
         </div>
 
+        <CaterpillarRider />
         <p className="visually-hidden" aria-live="polite">
           {announce}
         </p>
