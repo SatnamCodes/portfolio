@@ -64,54 +64,75 @@ function barkTextures(night: boolean) {
   return { map: mk(col, true), normalMap: mk(nor, false) };
 }
 
-/** An oak leaf drawn on a canvas: lobed outline, midrib and side veins, a little sheen. */
+/** An English oak leaf drawn on a canvas: a short stalk, five or six rounded lobes a side with deep
+ *  sinuses between them, a midrib and side veins running into each lobe, and a faint waxy sheen. */
 function leafTexture() {
-  const S = 128;
+  const S = 256;
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const x = c.getContext("2d")!;
-  x.translate(S / 2, S * 0.95);
-  // Lobed outline: a long leaf with five rounded lobes each side.
+  const L = S * 0.9, top = S * 0.04, cx = S / 2;
+  const lobes = 5.5;
+  // Width along the midrib: obovate (widest past the middle), scalloped by lobes.
+  const half = (t: number) => {
+    const body = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.05)), 0.75) * (0.55 + 0.45 * t);
+    const lobe = 0.55 + 0.45 * Math.pow(Math.abs(Math.sin(Math.PI * lobes * t)), 0.6);
+    return body * lobe * S * 0.26;
+  };
+  const y = (t: number) => top + L * (1 - t) - S * 0.05;
   x.beginPath();
-  x.moveTo(0, 0);
-  const L = S * 0.86;
-  for (let side of [1, -1]) {
-    x.moveTo(0, 0);
-    for (let i = 0; i <= 5; i++) {
-      const t = i / 5;
-      const yy = -L * (0.08 + t * 0.88);
-      const w = Math.sin(Math.PI * (0.15 + t * 0.85)) * S * 0.3;
-      const lobe = i % 1 === 0 ? w : w * 0.6;
-      x.quadraticCurveTo(side * lobe * 1.15, yy + L * 0.06, side * lobe * 0.55, yy - L * 0.04);
-    }
-    x.lineTo(0, -L);
-  }
-  const g = x.createLinearGradient(0, 0, 0, -L);
-  g.addColorStop(0, "#5f7d35");
-  g.addColorStop(1, "#86a64a");
+  for (let i = 0; i <= 200; i++) { const t = i / 200; x.lineTo(cx + half(t), y(t)); }
+  for (let i = 200; i >= 0; i--) { const t = i / 200; x.lineTo(cx - half(t) * (0.96 + 0.04 * Math.sin(t * 40)), y(t)); }
+  x.closePath();
+  const g = x.createLinearGradient(0, y(0), S * 0.2, y(1));
+  g.addColorStop(0, "#5d7b33");
+  g.addColorStop(0.6, "#7a9a45");
+  g.addColorStop(1, "#8fae52");
   x.fillStyle = g;
   x.fill();
-  // Veins.
-  x.strokeStyle = "rgba(220,230,170,0.55)";
-  x.lineWidth = 1.6;
+  // subtle mottling
+  for (let i = 0; i < 260; i++) {
+    x.fillStyle = `rgba(${40 + Math.random() * 40},${70 + Math.random() * 40},${20 + Math.random() * 20},0.08)`;
+    x.beginPath();
+    x.arc(cx + (Math.random() - 0.5) * S * 0.45, top + Math.random() * L, 2 + Math.random() * 6, 0, Math.PI * 2);
+    x.fill();
+  }
+  x.globalCompositeOperation = "source-atop";
+  // midrib and veins into each lobe
+  x.strokeStyle = "rgba(225,235,175,0.7)";
+  x.lineWidth = 2.4;
   x.beginPath();
-  x.moveTo(0, -2);
-  x.lineTo(0, -L * 0.95);
+  x.moveTo(cx, y(-0.02) + S * 0.05);
+  x.lineTo(cx, y(1));
   x.stroke();
-  x.lineWidth = 0.8;
-  for (let i = 1; i < 6; i++) {
-    const yy = -L * (i / 6.4);
+  x.lineWidth = 1.1;
+  for (let k = 1; k <= 5; k++) {
+    const t = (k - 0.5) / lobes;
     for (const s of [1, -1]) {
       x.beginPath();
-      x.moveTo(0, yy);
-      x.quadraticCurveTo(s * S * 0.12, yy - L * 0.04, s * S * 0.22, yy - L * 0.1);
+      x.moveTo(cx, y(t - 0.04));
+      x.quadraticCurveTo(cx + s * half(t) * 0.45, y(t), cx + s * half(t) * 0.92, y(t + 0.03));
       x.stroke();
     }
   }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
+  // waxy sheen on one side
+  const sh = x.createLinearGradient(cx - S * 0.2, 0, cx + S * 0.2, 0);
+  sh.addColorStop(0, "rgba(255,255,230,0.12)");
+  sh.addColorStop(1, "rgba(255,255,230,0)");
+  x.fillStyle = sh;
+  x.fillRect(0, 0, S, S);
+  x.globalCompositeOperation = "source-over";
+  // stalk
+  x.strokeStyle = "#6b6a35";
+  x.lineWidth = 2.4;
+  x.beginPath();
+  x.moveTo(cx, y(0));
+  x.lineTo(cx, S * 0.99);
+  x.stroke();
+  const tx = new THREE.CanvasTexture(c);
+  tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 4;
+  return tx;
 }
 
 type Node = { p: THREE.Vector3; r: number };
@@ -142,7 +163,7 @@ function grow(seed: number, base: THREE.Vector3, scale: number) {
       step({ p: cur.p, r: cur.r * 0.68 }, nd, len * (0.66 + r() * 0.12), depth - 1);
     }
   };
-  step({ p: base, r: 9 * scale }, new THREE.Vector3(0, 1, 0), 50 * scale, 5);
+  step({ p: base, r: 14 * scale }, new THREE.Vector3(0, 1, 0), 46 * scale, 5);
   return { limbs, tips };
 }
 
@@ -176,6 +197,10 @@ export function Oaks3D({ className }: { className?: string }) {
     sun.shadow.bias = -0.0004;
     sun.shadow.radius = 4;
     scene.add(sun);
+    // Light from behind the trees: rims the crowns and glows through the leaves.
+    const back = new THREE.DirectionalLight(0xfff3c8, 1.1);
+    back.position.set(250, 420, -700);
+    scene.add(back);
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 800), new THREE.ShadowMaterial({ opacity: 0.22 }));
     ground.rotation.x = -Math.PI / 2;
@@ -240,17 +265,23 @@ export function Oaks3D({ className }: { className?: string }) {
       // Limbs: tapered cylinders between joints, merged into one mesh per tree.
       const parts: THREE.BufferGeometry[] = [];
       for (const [a, b] of limbs) {
-        const len = a.p.distanceTo(b.p);
-        const cyl = new THREE.CylinderGeometry(Math.max(0.4, b.r), Math.max(0.5, a.r), len, a.r > 3 ? 12 : 6, 1, true);
+        // Overlap each segment into its parent so the joints close up with no seam.
+        const len = a.p.distanceTo(b.p) + a.r * 0.9;
+        const cyl = new THREE.CylinderGeometry(Math.max(0.4, b.r), Math.max(0.5, a.r), len, a.r > 3 ? 16 : 7, 1, true);
         // bark texture runs along the limb; scale UVs to keep furrows the same size everywhere
         const uv = cyl.attributes.uv as THREE.BufferAttribute;
         for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(1, a.r / 3), uv.getY(i) * (len / 60));
-        cyl.translate(0, len / 2, 0);
+        cyl.translate(0, len / 2 - a.r * 0.9, 0);
         const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.p.clone().sub(a.p).normalize());
         cyl.applyQuaternion(q);
         cyl.translate(a.p.x, a.p.y, a.p.z);
         parts.push(cyl);
       }
+      const flare = new THREE.CylinderGeometry(14 * sizes[ti], 24 * sizes[ti], 18, 18, 1, true);
+      const fuv = flare.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < fuv.count; i++) fuv.setXY(i, fuv.getX(i) * 4, fuv.getY(i) * 0.3);
+      flare.translate(x0, 9, zs[ti]);
+      parts.push(flare);
       const trunk = new THREE.Mesh(mergeGeometries(parts), barkMat);
       trunk.castShadow = trunk.receiveShadow = true;
       scene.add(trunk);
@@ -277,7 +308,10 @@ export function Oaks3D({ className }: { className?: string }) {
         // outer, higher leaves are lighter (newer growth, more sun)
         const outward = Math.min(1, p.clone().sub(centre).length() / 120) * 0.6 + Math.min(1, p.y / 300) * 0.4;
         const k = Math.max(0, Math.min(greens.length - 1, Math.floor(outward * greens.length + (r() - 0.5) * 2)));
-        inst.setColorAt(i, greens[k].clone().offsetHSL((r() - 0.5) * 0.02, 0, (r() - 0.5) * 0.06));
+        // Deep inside the crown little light reaches: darken leaves by how far in they sit.
+        const depthIn = 1 - Math.min(1, p.clone().sub(centre).length() / (95 * sizes[ti]));
+        const ao = 1 - depthIn * 0.55;
+        inst.setColorAt(i, greens[k].clone().offsetHSL((r() - 0.5) * 0.02, 0, (r() - 0.5) * 0.06).multiplyScalar(ao));
       }
       inst.instanceMatrix.needsUpdate = true;
       if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
@@ -286,13 +320,16 @@ export function Oaks3D({ className }: { className?: string }) {
 
     const setTheme = () => {
       const night = document.documentElement.dataset.theme === "dark";
-      sun.color.set(night ? 0xa9bce6 : 0xfff0d6);
-      sun.intensity = night ? 0.9 : 2.6;
-      hemi.color.set(night ? 0x34405e : 0xcfe0ff);
-      hemi.groundColor.set(night ? 0x16120e : 0x4a3a28);
-      hemi.intensity = night ? 0.6 : 1.6;
-      leafMat.emissiveIntensity = night ? 0.14 : 0.75;
-      renderer.toneMappingExposure = night ? 0.85 : 1.05;
+      sun.color.set(night ? 0xb4c6f0 : 0xfff0d6);
+      sun.intensity = night ? 1.5 : 2.6;
+      back.color.set(night ? 0x9fb6ff : 0xfff3c8);
+      back.intensity = night ? 2.2 : 1.1;
+      hemi.color.set(night ? 0x5c6f9c : 0xcfe0ff);
+      hemi.groundColor.set(night ? 0x1e1a16 : 0x4a3a28);
+      hemi.intensity = night ? 1.0 : 1.6;
+      leafMat.emissive.set(night ? 0x16243a : 0x2c4512);
+      leafMat.emissiveIntensity = night ? 0.35 : 0.75;
+      renderer.toneMappingExposure = night ? 1.0 : 1.05;
       const b = barkTextures(night);
       barkMat.map?.dispose(); barkMat.normalMap?.dispose();
       barkMat.map = b.map; barkMat.normalMap = b.normalMap; barkMat.needsUpdate = true;
