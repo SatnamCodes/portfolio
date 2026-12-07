@@ -71,7 +71,11 @@
 /* Where a scene already stands on the right, Happie takes the left. */
 .ledge[data-side="left"] .happie { right: auto; left: 14%; }
 /* On Traces she stands in the clearing between the second and third oaks, not in front of a tree. */
-.ledge[data-side="gap"] .happie { right: auto; left: 47.5%; height: 6.4rem; }
+/* On Traces she stands behind the oaks, in the clearing between the second and third: a tree
+   that sways across her covers her, never the other way round. */
+.scene[data-tall] { z-index: 2; }
+.ledge[data-side="gap"] { z-index: 1; }
+.ledge[data-side="gap"] .happie { right: auto; left: 47.5%; height: 6.4rem; z-index: 0; }
 @media (max-width: 47.99rem) {
   .ledge[data-side="gap"] .happie { left: auto; right: 4%; height: 5.5rem; }
 }

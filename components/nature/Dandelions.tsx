@@ -92,7 +92,7 @@ export function Dandelions() {
         if (Math.abs(dx) < 40 && Math.abs(dy) < 40) bend += Math.sign(dx || 1) * (1 - Math.abs(dx) / 40) * 0.7;
         const tx = b.x + Math.sin(bend) * b.h, ty = line - Math.cos(bend) * b.h;
         const l = night ? 14 + b.tone * 12 : 30 + b.tone * 22;
-        ctx.fillStyle = `hsl(${85 + b.tone * 25} ${night ? 22 : 38}% ${l}%)`;
+        ctx.fillStyle = `hsl(${85 + b.tone * 25 - (b.tone > 0.93 ? 40 : 0)} ${night ? 22 : b.tone > 0.93 ? 45 : 38}% ${l}%)`; // a few dry, straw-coloured blades
         ctx.beginPath();
         ctx.moveTo(b.x - b.w, line);
         ctx.quadraticCurveTo(b.x + Math.sin(bend) * b.h * 0.5 - b.w * 0.4, line - b.h * 0.55, tx, ty);

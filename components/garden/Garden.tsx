@@ -131,45 +131,100 @@ export function Garden() {
       b.tx = left ? rand(16, reach) : W - rand(16, reach);
       b.ty = rand(H * 0.3, H - 40);
     }
+    // A butterfly as it really looks up close: a pointed forewing and a rounded, scalloped hindwing
+    // on each side, coloured from a darker base out to the tip, with radiating veins, a dark border
+    // dotted white, a furry segmented body and clubbed antennae. Wings fold up as they beat.
     function drawButterfly(b: Butterfly) {
+      const c = ctx!;
       const flap = Math.abs(Math.sin(b.wing));
-      const s = b.size;
-      ctx!.save();
-      ctx!.translate(b.x, b.y);
-      ctx!.rotate(Math.max(-0.6, Math.min(0.6, b.vx / 300)));
+      const s = b.size * 1.05;
+      c.save();
+      c.translate(b.x, b.y);
+      c.rotate(Math.max(-0.6, Math.min(0.6, b.vx / 300)));
       for (const side of [-1, 1]) {
-        ctx!.save();
-        ctx!.scale(side * (0.25 + 0.75 * flap), 1);
-        ctx!.beginPath();
-        ctx!.ellipse(4.2 * s, -3 * s, 4.6 * s, 3.6 * s, -0.5, 0, Math.PI * 2);
-        ctx!.fillStyle = b.hue;
-        ctx!.fill();
-        ctx!.beginPath();
-        ctx!.ellipse(3.2 * s, 2.6 * s, 3 * s, 2.4 * s, 0.6, 0, Math.PI * 2);
-        ctx!.fill();
-        ctx!.strokeStyle = "rgba(90,70,60,0.45)";
-        ctx!.lineWidth = 0.5;
-        ctx!.stroke();
-        ctx!.beginPath();
-        ctx!.arc(5.6 * s, -3.8 * s, 0.9 * s, 0, Math.PI * 2);
-        ctx!.fillStyle = "rgba(90,70,60,0.35)";
-        ctx!.fill();
-        ctx!.restore();
+        c.save();
+        c.scale(side * (0.18 + 0.82 * flap), 1);
+        // hindwing first (it sits under the forewing)
+        const hind = new Path2D();
+        hind.moveTo(0.3 * s, 0.4 * s);
+        hind.bezierCurveTo(3 * s, 0.2 * s, 6.4 * s, 1.6 * s, 6.2 * s, 4.2 * s);
+        for (let k = 0; k < 4; k++) hind.quadraticCurveTo((5.6 - k * 1.3) * s, (6.2 - k * 0.2) * s, (4.8 - k * 1.3) * s, (6 - k * 0.35) * s);
+        hind.quadraticCurveTo(0.6 * s, 4.4 * s, 0.3 * s, 0.4 * s);
+        const fore = new Path2D();
+        fore.moveTo(0.3 * s, -0.4 * s);
+        fore.bezierCurveTo(2.5 * s, -4.5 * s, 6 * s, -7.6 * s, 8.6 * s, -7.2 * s);
+        fore.quadraticCurveTo(9.4 * s, -4.2 * s, 7.6 * s, -1.2 * s);
+        fore.quadraticCurveTo(4 * s, 0.4 * s, 0.3 * s, 0.2 * s);
+        for (const [path, ox, oy, r] of [[hind, 1, 2, 6.5], [fore, 2, -2, 9.5]] as const) {
+          const g = c.createRadialGradient(0, 0, 0.5, ox * s, oy * s, r * s);
+          g.addColorStop(0, "rgba(70,55,45,0.85)");
+          g.addColorStop(0.25, b.hue);
+          g.addColorStop(0.8, b.hue);
+          g.addColorStop(1, "rgba(60,45,40,0.9)");
+          c.fillStyle = g;
+          c.fill(path);
+          c.save();
+          c.clip(path);
+          // dark outer border with a row of white dots, like many whites and blues
+          c.strokeStyle = "rgba(55,42,38,0.75)";
+          c.lineWidth = 1.5 * s;
+          c.stroke(path);
+          c.fillStyle = "rgba(255,255,255,0.85)";
+          for (let k = 0; k < 4; k++) {
+            const u = 0.3 + k * 0.17;
+            const px = path === fore ? (2 + u * 6.4) * s : (5.6 - k * 1.3) * s;
+            const py = path === fore ? (-2 - u * 4.6) * s : (5.3 - k * 0.25) * s;
+            c.beginPath();
+            c.arc(px, py, 0.32 * s, 0, Math.PI * 2);
+            c.fill();
+          }
+          // veins radiating from the base
+          c.strokeStyle = "rgba(60,48,40,0.35)";
+          c.lineWidth = 0.22;
+          c.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = path === fore ? -1.45 + k * 0.24 : 0.05 + k * 0.26;
+            c.moveTo(0.4 * s, 0);
+            c.lineTo(Math.cos(a) * 10 * s, Math.sin(a) * 10 * s);
+          }
+          c.stroke();
+          c.restore();
+        }
+        c.restore();
       }
-      ctx!.strokeStyle = "#5a4636";
-      ctx!.lineWidth = 1.1;
-      ctx!.beginPath();
-      ctx!.moveTo(0, -3.5 * s);
-      ctx!.lineTo(0, 4 * s);
-      ctx!.stroke();
-      ctx!.lineWidth = 0.4;
-      ctx!.beginPath();
-      ctx!.moveTo(0, -3.5 * s);
-      ctx!.quadraticCurveTo(-1.5 * s, -7 * s, -2.4 * s, -7.6 * s);
-      ctx!.moveTo(0, -3.5 * s);
-      ctx!.quadraticCurveTo(1.5 * s, -7 * s, 2.4 * s, -7.6 * s);
-      ctx!.stroke();
-      ctx!.restore();
+      // body: fuzzy thorax, segmented abdomen, head with clubbed antennae
+      c.fillStyle = "#3e3129";
+      c.beginPath();
+      c.ellipse(0, -1.4 * s, 0.9 * s, 1.8 * s, 0, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.ellipse(0, 2.6 * s, 0.6 * s, 2.6 * s, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "rgba(200,180,150,0.35)";
+      c.lineWidth = 0.2;
+      for (let k = 0; k < 5; k++) {
+        c.beginPath();
+        c.moveTo(-0.55 * s, (0.8 + k * 0.9) * s);
+        c.lineTo(0.55 * s, (0.8 + k * 0.9) * s);
+        c.stroke();
+      }
+      c.beginPath();
+      c.arc(0, -3.6 * s, 0.75 * s, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "#3e3129";
+      c.lineWidth = 0.35;
+      c.beginPath();
+      for (const d of [-1, 1]) {
+        c.moveTo(0, -4 * s);
+        c.quadraticCurveTo(d * 1.2 * s, -7 * s, d * 2.3 * s, -8.2 * s);
+      }
+      c.stroke();
+      for (const d of [-1, 1]) {
+        c.beginPath();
+        c.arc(d * 2.3 * s, -8.2 * s, 0.38 * s, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
     }
     // The insects live beside the vines: a band along each side edge, never the middle.
     const band = () => Math.min(W * 0.13, 170);
@@ -206,12 +261,33 @@ export function Garden() {
           ctx!.strokeStyle = night > 0.5 ? "rgba(230,240,240,0.35)" : "rgba(60,70,70,0.32)";
           ctx!.lineWidth = 0.5;
           ctx!.stroke();
-          // Veins.
+          // Veins: a strong leading edge, long veins along the wing and a fine net of cross-veins,
+          // with a faint rainbow sheen like real dragonfly wings catching light.
           ctx!.beginPath();
           ctx!.moveTo(0, 0); ctx!.lineTo(wl * 0.96, -L * wid * 0.45);
           ctx!.moveTo(wl * 0.15, 0); ctx!.lineTo(wl * 0.8, L * wid * 0.18);
+          ctx!.moveTo(wl * 0.1, -L * wid * 0.2); ctx!.lineTo(wl * 0.9, -L * wid * 0.1);
           ctx!.lineWidth = 0.35;
           ctx!.stroke();
+          ctx!.beginPath();
+          for (let k = 1; k < 14; k++) {
+            const u = k / 14;
+            ctx!.moveTo(wl * u, -L * wid * (0.9 - u * 0.5));
+            ctx!.lineTo(wl * (u + 0.02), L * wid * (0.55 - u * 0.4));
+          }
+          ctx!.lineWidth = 0.16;
+          ctx!.stroke();
+          const sheen = ctx!.createLinearGradient(0, -L * wid, wl, L * wid);
+          sheen.addColorStop(0.2, "rgba(255,120,200,0)");
+          sheen.addColorStop(0.45, "rgba(160,120,255,0.10)");
+          sheen.addColorStop(0.6, "rgba(120,255,210,0.10)");
+          sheen.addColorStop(0.8, "rgba(255,230,120,0)");
+          ctx!.fillStyle = sheen;
+          ctx!.beginPath();
+          ctx!.moveTo(0, 0);
+          ctx!.bezierCurveTo(wl * 0.3, -L * wid * 1.2, wl * 0.85, -L * wid, wl, -L * wid * 0.25);
+          ctx!.bezierCurveTo(wl * 1.02, L * wid * 0.4, wl * 0.4, L * wid * 0.7, 0, 0);
+          ctx!.fill();
           // Pterostigma.
           ctx!.fillStyle = night > 0.5 ? "rgba(240,220,200,0.7)" : "rgba(50,35,30,0.75)";
           ctx!.fillRect(wl * 0.8, -L * wid * 0.62, wl * 0.08, L * 0.025 + 0.6);
@@ -231,6 +307,9 @@ export function Garden() {
         ctx!.fill();
         ctx!.fillStyle = `hsla(${f.hue},50%,12%,0.55)`;
         ctx!.fillRect(x - L * 0.045, -w, L * 0.012, w * 2);
+        // a glint along the top, like a metallic body
+        ctx!.fillStyle = "rgba(255,255,255,0.28)";
+        ctx!.fillRect(x - L * 0.03, -w * 0.7, L * 0.05, w * 0.35);
       }
       // Thorax.
       const th = ctx!.createLinearGradient(0, -L * 0.1, 0, L * 0.1);
