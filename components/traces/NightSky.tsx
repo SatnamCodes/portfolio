@@ -206,7 +206,8 @@ export function NightSky({ className, lineClass, starClass, longClass, phone = f
         ))}
       </defs>
       {field.map((f, i) => (
-        <g key={i} className={starClass} style={{ animationDelay: `${-f.d}s` }}>
+        // Only some stars twinkle: animating hundreds at once makes scrolling heavy.
+        <g key={i} className={i % 4 === 0 ? starClass : undefined} style={i % 4 === 0 ? { animationDelay: `${-f.d}s` } : { opacity: 0.6 }}>
           {f.m > 0.3 ? <Star v={v} x={f.x} y={f.y} rad={0.3 + f.m * 0.9} m={f.m * 0.8} col={f.c} /> : <circle cx={f.x} cy={f.y} r={0.3 + f.m * 0.9} fill={f.c} />}
         </g>
       ))}

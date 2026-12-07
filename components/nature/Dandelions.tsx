@@ -35,7 +35,7 @@ export function Dandelions() {
     const resize = () => {
       // Draw at the screen's real density times any pinch-zoom, at least 2x, so the clocks stay
       // crisp when zoomed in (capped at 4x to keep it light).
-      dpr = Math.max(2, Math.min(4, (window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1)));
+      dpr = Math.min(3, (window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1));
       W = cv.clientWidth;
       H = cv.clientHeight;
       cv.width = W * dpr;
@@ -101,7 +101,68 @@ export function Dandelions() {
       }
     };
 
+    // A full clock is ~140 seeds of fine curves: costly to draw every frame. Once it's fully open
+    // it's painted once into its own small bitmap (at the current sharpness) and just placed.
+    const paintHead = (g2: CanvasRenderingContext2D, hx: number, hy: number, c: Clock, night: boolean) => {
+            g2.lineWidth = 0.35;
+            for (const sd of c.seeds) {
+              const k = 0.3 + 0.7 * (1 - Math.pow(1 - c.fluff, 3)); // seeds unfold outward as the clock opens
+              const ex = hx + Math.cos(sd.a) * HEAD * sd.len * k, ey = hy + Math.sin(sd.a) * HEAD * sd.len * 0.92 * k;
+              if (!night) {
+                g2.strokeStyle = "rgba(110,100,80,0.35)";
+                g2.beginPath();
+                g2.moveTo(hx, hy);
+                g2.lineTo(ex + 0.4, ey + 0.4);
+                g2.stroke();
+              }
+              g2.fillStyle = night ? "rgba(120,105,80,0.8)" : "rgba(130,105,70,0.9)";
+              g2.beginPath();
+              g2.ellipse(hx + Math.cos(sd.a) * 1.6 * k, hy + Math.sin(sd.a) * 1.6 * k, 0.9, 0.35, sd.a, 0, Math.PI * 2);
+              g2.fill();
+              g2.strokeStyle = night ? "rgba(230,232,240,0.7)" : "rgba(255,255,255,0.95)";
+              g2.beginPath();
+              g2.moveTo(hx, hy);
+              g2.lineTo(ex, ey);
+              g2.stroke();
+              parachute(ctx, ex, ey, sd.a, 3.2 * k, (night ? 0.5 : 0.8) * c.fluff);
+            }
+            // a soft bloom so the white head reads against cream paper
+            const g = g2.createRadialGradient(hx, hy, 2, hx, hy, HEAD + 5);
+            g.addColorStop(0, "rgba(255,255,255,0)");
+            g.addColorStop(0.8, night ? "rgba(220,225,240,0.04)" : "rgba(160,150,130,0.07)");
+            g.addColorStop(1, "rgba(0,0,0,0)");
+            g2.fillStyle = g;
+            g2.beginPath();
+            g2.arc(hx, hy, HEAD + 5, 0, Math.PI * 2);
+            g2.fill();
+          };
+    const sprites = new Map<Clock, { cv: HTMLCanvasElement; key: string }>();
+    const SP = HEAD + 10;
+    const sprite = (c: Clock, night: boolean) => {
+      const key = `${night}|${dpr}|${c.seeds.length}`;
+      let s = sprites.get(c);
+      if (s && s.key === key) return s.cv;
+      const cv2 = s?.cv ?? document.createElement("canvas");
+      cv2.width = cv2.height = Math.ceil(SP * 2 * dpr);
+      const g2 = cv2.getContext("2d")!;
+      g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g2.clearRect(0, 0, SP * 2, SP * 2);
+      paintHead(g2, SP, SP, c, night);
+      sprites.set(c, { cv: cv2, key });
+      return cv2;
+    };
+    // Only draw while the footer is on screen.
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; });
+    io.observe(cv);
     const frame = (now: number) => {
+      // Off screen: nothing to draw. Calm (no seeds in the air): 30 frames a second is plenty
+      // for grass and stalks swaying.
+      if ((!onScreen && !flying.length) || (!flying.length && now - last < 30)) {
+        if (!onScreen) last = now;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       t += dt;
@@ -175,39 +236,9 @@ export function Dandelions() {
             c.seeds = [];
             c.bare = REGROW;
           }
-          // the clock: seeds radiating out, each a stalk ending in a little white parachute
           if (c.seeds.length) {
-            ctx.lineWidth = 0.35;
-            for (const sd of c.seeds) {
-              const k = 0.3 + 0.7 * (1 - Math.pow(1 - c.fluff, 3)); // seeds unfold outward as the clock opens
-              const ex = hx + Math.cos(sd.a) * HEAD * sd.len * k, ey = hy + Math.sin(sd.a) * HEAD * sd.len * 0.92 * k;
-              if (!night) {
-                ctx.strokeStyle = "rgba(110,100,80,0.35)";
-                ctx.beginPath();
-                ctx.moveTo(hx, hy);
-                ctx.lineTo(ex + 0.4, ey + 0.4);
-                ctx.stroke();
-              }
-              ctx.fillStyle = night ? "rgba(120,105,80,0.8)" : "rgba(130,105,70,0.9)";
-              ctx.beginPath();
-              ctx.ellipse(hx + Math.cos(sd.a) * 1.6 * k, hy + Math.sin(sd.a) * 1.6 * k, 0.9, 0.35, sd.a, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.strokeStyle = night ? "rgba(230,232,240,0.7)" : "rgba(255,255,255,0.95)";
-              ctx.beginPath();
-              ctx.moveTo(hx, hy);
-              ctx.lineTo(ex, ey);
-              ctx.stroke();
-              parachute(ctx, ex, ey, sd.a, 3.2 * k, (night ? 0.5 : 0.8) * c.fluff);
-            }
-            // a soft bloom so the white head reads against cream paper
-            const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, HEAD + 5);
-            g.addColorStop(0, "rgba(255,255,255,0)");
-            g.addColorStop(0.8, night ? "rgba(220,225,240,0.04)" : "rgba(160,150,130,0.07)");
-            g.addColorStop(1, "rgba(0,0,0,0)");
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(hx, hy, HEAD + 5, 0, Math.PI * 2);
-            ctx.fill();
+            if (c.fluff >= 1) ctx.drawImage(sprite(c, night), hx - SP, hy - SP, SP * 2, SP * 2);
+            else paintHead(ctx, hx, hy, c, night);
           }
         }
         grass(true, night, line);
@@ -245,6 +276,7 @@ export function Dandelions() {
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("resize", resize);

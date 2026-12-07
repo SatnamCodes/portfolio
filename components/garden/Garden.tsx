@@ -58,7 +58,7 @@ export function Garden() {
     }
 
     function setup() {
-      dpr = Math.max(2, Math.min(4, (window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1)));
+      dpr = Math.min(3, (window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1));
       W = window.innerWidth; H = window.innerHeight;
       cv!.width = W * dpr; cv!.height = H * dpr;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);

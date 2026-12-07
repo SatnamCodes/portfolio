@@ -227,12 +227,14 @@ export function Gears3D({ drive, className }: { drive: { current: number }; clas
     const cv = ref.current;
     if (!cv) return;
     const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+    renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1), 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false; // refreshed now and then below, not every frame
+    renderer.shadowMap.needsUpdate = true;
 
     const scene = new THREE.Scene();
     scene.environment = studio(renderer);
@@ -306,7 +308,7 @@ export function Gears3D({ drive, className }: { drive: { current: number }; clas
     const resize = () => {
       const w = cv.clientWidth, h = cv.clientHeight;
       if (!w || !h) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3)); // re-sharpen after zoom
+      renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1), 2)); // re-sharpen after zoom
       renderer.setSize(w, h, false);
       // Fit the box exactly, whatever the CSS size.
       const dist = cam.position.length();
@@ -330,7 +332,7 @@ export function Gears3D({ drive, className }: { drive: { current: number }; clas
       tilt.ty = (e.clientX / window.innerWidth - 0.5) * 0.1;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    let prev = performance.now(), frames = 0;
+    let prev = performance.now(), frames = 0, acc = 0, shots = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - prev) / 1000);
@@ -348,6 +350,11 @@ export function Gears3D({ drive, className }: { drive: { current: number }; clas
       const moving = Math.abs(vel) > 0.02 || Math.abs(tilt.tx - tilt.x) > 1e-4 || Math.abs(tilt.ty - tilt.y) > 1e-4;
       if (!moving && frames++ > 3) return;
       if (moving) frames = 0;
+      // 30 frames a second is plenty for heavy gears; shadows follow every sixth frame.
+      acc += dt;
+      if (acc < 1 / 30) return;
+      acc = 0;
+      if (++shots % 6 === 0) renderer.shadowMap.needsUpdate = true;
       // a hint of vibration while the train is running
       const hum = Math.min(1, Math.abs(vel) / 400) * Math.sin(now * 0.09) * 0.0015;
       for (const m of meshes) m.group.rotation.z = -(shown / m.r) * m.dir + hum;

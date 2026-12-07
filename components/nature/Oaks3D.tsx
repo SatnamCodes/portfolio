@@ -176,11 +176,14 @@ export function Oaks3D({ className }: { className?: string }) {
     const phone = window.innerWidth < 640;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 2 : 2.5));
+    renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1), 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.AgXToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Shadows are worked out once, not every frame: the trees only sway, the light never moves.
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
 
     const scene = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(30, 4, 1, 4000);
@@ -255,7 +258,7 @@ export function Oaks3D({ className }: { className?: string }) {
     const xs = [-480, -170, 140, 450];
     const zs = [-20, 10, -30, 0];
     const sizes = [1.35, 1.5, 1.28, 1.42];
-    const leavesPer = phone ? 4500 : 12000;
+    const leavesPer = phone ? 3500 : 9000;
     const leafGeo = new THREE.PlaneGeometry(11, 14);
     leafGeo.translate(0, 7, 0);
     const greens = [0x3f6326, 0x4f7530, 0x5f8638, 0x709642, 0x82a64c, 0x96b65a].map((c) => new THREE.Color(c));
@@ -341,8 +344,9 @@ export function Oaks3D({ className }: { className?: string }) {
     const resize = () => {
       const w = cv.clientWidth, h = cv.clientHeight;
       if (!w || !h) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 2 : 2.5)); // re-sharpen after zoom
+      renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1), 2)); // re-sharpen after zoom
       renderer.setSize(w, h, false);
+      renderer.shadowMap.needsUpdate = true;
       cam.aspect = w / h;
       // keep all four trees in frame whatever the width
       cam.fov = Math.max(26, Math.min(60, (2 * Math.atan(600 / cam.aspect / 640) * 180) / Math.PI));
@@ -355,6 +359,7 @@ export function Oaks3D({ className }: { className?: string }) {
       cam.updateProjectionMatrix();
     };
     resize();
+    window.visualViewport?.addEventListener("resize", resize); // re-sharpen on pinch-zoom
     const ro = new ResizeObserver(resize);
     ro.observe(cv);
 
@@ -367,7 +372,7 @@ export function Oaks3D({ className }: { className?: string }) {
       prev = now;
       if (!visible) return;
       acc += dt;
-      if (acc < 1 / 30) return; // 30 fps is plenty for leaves in a breeze
+      if (acc < 1 / 12) return; // a slow breeze: 12 frames a second is enough and keeps the page light
       if (!reduced) wind.value += acc;
       acc = 0;
       renderer.render(scene, cam);
@@ -378,6 +383,7 @@ export function Oaks3D({ className }: { className?: string }) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect(); io.disconnect(); mo.disconnect();
+      window.visualViewport?.removeEventListener("resize", resize);
       scene.traverse((o) => {
         const mm = o as THREE.Mesh;
         mm.geometry?.dispose();
