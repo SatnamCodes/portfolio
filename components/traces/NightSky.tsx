@@ -75,13 +75,13 @@ const SKY: Fig[] = [
     lines: [[0, 2, 3], [1, 4, 5], [0, 1]],
   },
   // Three more, tilted and apart, drawn in their turn like the rest.
-  tilt("K", [842, 478], 58, -11, [[0, 0, 0.87, WHITE], [0, 1, 0.75, BLUE], [0.03, 0.5, 0.67, GOLD], [0.56, -0.03, 0.8, WHITE], [0.6, 1, 0.91, BLUE]], [[0, 2, 1], [3, 2, 4]], [312, 165, 34]),
+  tilt("K", [842, 478], 72, -11, [[0, 0, 0.87, WHITE], [0, 1, 0.75, BLUE], [0.03, 0.5, 0.67, GOLD], [0.56, -0.03, 0.8, WHITE], [0.6, 1, 0.91, BLUE], [0.3, 0.23, 0.5, WHITE], [0.32, 0.77, 0.5, BLUE]], [[0, 2, 1], [3, 5, 2, 6, 4]], [300, 160, 44]),
   // G, not C: the open top end is faint, and the bar turning in at the right is two bright stars.
-  tilt("G", [655, 476], 54, 9, [
+  tilt("G", [655, 470], 66, 9, [
     [0.55, 0.14, 0.45, WHITE], [0.28, 0, 0.78, GOLD], [0.04, 0.2, 0.62, WHITE], [0, 0.52, 0.78, BLUE], [0.1, 0.86, 0.6, WHITE],
     [0.32, 1, 0.85, ORANGE], [0.56, 0.86, 0.6, WHITE], [0.6, 0.58, 0.9, WHITE], [0.3, 0.58, 0.85, BLUE],
-  ], [[0, 1, 2, 3, 4, 5, 6, 7, 8]], [330, 545, 32]),
-  tilt("N", [228, 470], 60, -17, [[0, 1, 0.8, BLUE], [0.02, 0, 0.87, WHITE], [0.56, 0.98, 0.7, GOLD], [0.58, 0, 0.83, WHITE]], [[0, 1, 2, 3]], [36, 690, 34]),
+  ], [[0, 1, 2, 3, 4, 5, 6, 7, 8]], [205, 700, 42]),
+  tilt("N", [228, 465], 74, -17, [[0, 1, 0.8, BLUE], [0.02, 0, 0.87, WHITE], [0.56, 0.98, 0.7, GOLD], [0.58, 0, 0.83, WHITE], [0.01, 0.5, 0.5, WHITE], [0.29, 0.49, 0.5, BLUE]], [[0, 4, 1, 5, 2, 3]], [40, 690, 44]),
   // Further down the sky, revealed as the page scrolls.
   {
     name: "Cygnus", at: [140, 690], size: 180, m: [40, 930, 120],
@@ -227,7 +227,7 @@ export function NightSky({ className, lineClass, starClass, longClass, phone = f
                 style={
                   // K, G and N stay drawn, faintly, so they can always be found; the rest come and go.
                   ["K", "G", "N"].includes(c.name)
-                    ? { animation: "none", strokeDashoffset: 0, opacity: 0.3 }
+                    ? { animation: "none", strokeDashoffset: 0, opacity: 0.38 }
                     : { animationDelay: `${delay + li * 0.6}s`, animationDuration: `${CYCLE}s` }
                 }
               />
