@@ -58,7 +58,7 @@ export function Garden() {
     }
 
     function setup() {
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      dpr = Math.max(2, Math.min(4, (window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1)));
       W = window.innerWidth; H = window.innerHeight;
       cv!.width = W * dpr; cv!.height = H * dpr;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -560,6 +560,7 @@ export function Garden() {
     window.addEventListener("pointerdown", onClick, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVis);
     return () => {
       cancelAnimationFrame(raf);
@@ -568,6 +569,7 @@ export function Garden() {
       window.removeEventListener("pointerdown", onClick);
       document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);

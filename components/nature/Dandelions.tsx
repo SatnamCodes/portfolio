@@ -14,8 +14,13 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 function makeSeeds(): Seed[] {
   // Spread evenly over the sphere, seen side-on: golden-angle spiral.
-  const n = typeof window !== "undefined" && window.innerWidth < 640 ? 45 : 90;
-  return Array.from({ length: n }, (_, i) => ({ a: i * 2.39996 + rand(-0.05, 0.05), len: rand(0.82, 1) }));
+  const n = typeof window !== "undefined" && window.innerWidth < 640 ? 70 : 140;
+  // A clock is a ball of seeds: those pointing towards you look short, so the face fills in
+  // with fluff instead of being a ring.
+  return Array.from({ length: n }, (_, i) => {
+    const u = rand(-1, 1);
+    return { a: i * 2.39996 + rand(-0.05, 0.05), len: Math.max(0.22, Math.sqrt(1 - u * u)) };
+  });
 }
 
 export function Dandelions() {
@@ -28,7 +33,9 @@ export function Dandelions() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let W = 0, H = 0, dpr = 1;
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      // Draw at the screen's real density times any pinch-zoom, at least 2x, so the clocks stay
+      // crisp when zoomed in (capped at 4x to keep it light).
+      dpr = Math.max(2, Math.min(4, (window.devicePixelRatio || 1) * (window.visualViewport?.scale ?? 1)));
       W = cv.clientWidth;
       H = cv.clientHeight;
       cv.width = W * dpr;
@@ -53,6 +60,7 @@ export function Dandelions() {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onMove, { passive: true });
     window.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("resize", resize);
 
     const HEAD = phone ? 9 : 13;
     const REGROW = reduced ? 4 : 18;
@@ -180,6 +188,10 @@ export function Dandelions() {
                 ctx.lineTo(ex + 0.4, ey + 0.4);
                 ctx.stroke();
               }
+              ctx.fillStyle = night ? "rgba(120,105,80,0.8)" : "rgba(130,105,70,0.9)";
+              ctx.beginPath();
+              ctx.ellipse(hx + Math.cos(sd.a) * 1.6 * k, hy + Math.sin(sd.a) * 1.6 * k, 0.9, 0.35, sd.a, 0, Math.PI * 2);
+              ctx.fill();
               ctx.strokeStyle = night ? "rgba(230,232,240,0.7)" : "rgba(255,255,255,0.95)";
               ctx.beginPath();
               ctx.moveTo(hx, hy);
@@ -190,7 +202,7 @@ export function Dandelions() {
             // a soft bloom so the white head reads against cream paper
             const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, HEAD + 5);
             g.addColorStop(0, "rgba(255,255,255,0)");
-            g.addColorStop(0.8, night ? "rgba(220,225,240,0.08)" : "rgba(160,150,130,0.12)");
+            g.addColorStop(0.8, night ? "rgba(220,225,240,0.04)" : "rgba(160,150,130,0.07)");
             g.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = g;
             ctx.beginPath();
@@ -236,6 +248,7 @@ export function Dandelions() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
       window.removeEventListener("resize", sow);
     };
   }, []);
@@ -254,15 +267,22 @@ function parachute(ctx: CanvasRenderingContext2D, x: number, y: number, dir: num
     ctx.arc(x, y, r * 0.85, dir - 1.1, dir + 1.1);
     ctx.stroke();
   }
+  // The pappus: a fine umbrella of silky filaments, each curving out slightly at the tip.
   ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-  ctx.lineWidth = 0.3;
+  ctx.lineWidth = 0.22;
   ctx.beginPath();
-  for (let k = -4; k <= 4; k++) {
-    const a = dir + k * 0.26;
+  for (let k = -7; k <= 7; k++) {
+    const a = dir + k * 0.16;
+    const ex = x + Math.cos(a) * r, ey = y + Math.sin(a) * r;
     ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    ctx.quadraticCurveTo(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, ex + Math.cos(a + k * 0.04) * r * 0.15, ey + Math.sin(a + k * 0.04) * r * 0.15);
   }
   ctx.stroke();
+  // bright knot where the filaments meet
+  ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+  ctx.beginPath();
+  ctx.arc(x, y, 0.35, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 /** A dandelion flower head: a green bud whose bracts part to show ray florets, `open` 0..1. */
