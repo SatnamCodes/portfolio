@@ -21,14 +21,6 @@ import { Overgrowth } from "./Overgrowth";
 import { CaterpillarRider } from "./CaterpillarRider";
 import s from "./Reels.module.css";
 
-// A few frames carry other numbers along their edge.
-const EDGE: Record<number, string> = {
-  2: "11·9·18·1·20",
-  6: "20·1·1·10·15",
-  10: "14·15·8·14·9·4·8",
-  14: "13·21·13·13·1 16·1·16·1",
-  18: "13·21·13·13·25 4·4·25",
-};
 import { asset } from "@/lib/base-path";
 
 // The lower reel counter-runs at this fraction of the upper one.
@@ -134,7 +126,7 @@ const FilmFrame = memo(function FilmFrame({
       </span>
       <span className={s.holes} data-edge="bottom" aria-hidden="true">
         <span className={s.edgeMark}>
-          <span className={s.arrow}>▷</span> {EDGE[index] ?? `${pad(index + 1)}A`}
+          <span className={s.arrow}>▷</span> {pad(index + 1)}A
         </span>
       </span>
     </button>
