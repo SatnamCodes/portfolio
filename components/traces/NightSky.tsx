@@ -96,7 +96,7 @@ const CYCLE = 48; // seconds for every figure to have had its turn
 
 const FIELD_M = Array.from({ length: 70 }, () => ({ x: r() * 400, y: r() * 860, m: Math.pow(r(), 4) * 0.6 + 0.05, c: TINTS[Math.floor(r() * TINTS.length)], d: r() * 8 }));
 
-export function NightSky({ className, lineClass, starClass, phone = false }: { className?: string; lineClass?: string; starClass?: string; phone?: boolean }) {
+export function NightSky({ className, lineClass, starClass, longClass, phone = false }: { className?: string; lineClass?: string; starClass?: string; longClass?: string; phone?: boolean }) {
   const figs = phone ? SKY.filter((f) => f.m).map((f) => ({ ...f, at: [f.m![0], f.m![1]] as [number, number], size: f.m![2] })) : SKY;
   const field = phone ? FIELD_M : FIELD;
   return (
@@ -112,13 +112,16 @@ export function NightSky({ className, lineClass, starClass, phone = false }: { c
       ))}
       {figs.map((c, ci) => {
         const pts = c.stars.map(([x, y]) => [c.at[0] + x * c.size, c.at[1] + y * c.size] as const);
-        const delay = (ci / figs.length) * CYCLE;
+        // On phones, the initials and Orion are already drawn when the page opens and stay up for
+        // half the cycle; the rest take the other half.
+        const first = phone && ["K", "G", "N", "Orion"].includes(c.name);
+        const delay = phone ? (first ? -0.12 * CYCLE : 0.45 * CYCLE) + ci * 0.4 : (ci / figs.length) * CYCLE;
         return (
           <g key={c.name}>
             {c.lines.map((l, li) => (
               <polyline
                 key={li}
-                className={lineClass}
+                className={phone ? `${lineClass} ${longClass ?? ""}` : lineClass}
                 points={l.map((k) => pts[k].join(",")).join(" ")}
                 pathLength={1}
                 style={{ animationDelay: `${delay + li * 0.6}s`, animationDuration: `${CYCLE}s` }}
