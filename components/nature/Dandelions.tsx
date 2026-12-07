@@ -14,11 +14,11 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 function makeSeeds(): Seed[] {
   // Spread evenly over the sphere, seen side-on: golden-angle spiral.
-  const n = 90;
+  const n = typeof window !== "undefined" && window.innerWidth < 640 ? 45 : 90;
   return Array.from({ length: n }, (_, i) => ({ a: i * 2.39996 + rand(-0.05, 0.05), len: rand(0.82, 1) }));
 }
 
-export function Dandelions({ anchor }: { anchor: React.RefObject<HTMLElement | null> }) {
+export function Dandelions() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -29,27 +29,32 @@ export function Dandelions({ anchor }: { anchor: React.RefObject<HTMLElement | n
     let W = 0, H = 0, dpr = 1;
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
+      W = cv.clientWidth;
+      H = cv.clientHeight;
       cv.width = W * dpr;
       cv.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
 
-    const clocks: Clock[] = [0.07, 0.24, 0.46, 0.61, 0.93].map((fx) => ({
+    const phone = window.innerWidth < 640;
+    const clocks: Clock[] = (phone ? [0.08, 0.4, 0.66] : [0.07, 0.24, 0.46, 0.61, 0.93]).map((fx) => ({
       fx, h: rand(48, 70), lean: rand(-0.12, 0.12), seeds: makeSeeds(), bare: 0, phase: rand(0, 6),
     }));
     const flying: Flying[] = [];
     const mouse = { x: -999, y: -999 };
     let t = 0, last = performance.now(), raf = 0;
 
-    const onMove = (e: PointerEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
+    const onMove = (e: PointerEvent) => {
+      const b = cv.getBoundingClientRect();
+      mouse.x = e.clientX - b.left;
+      mouse.y = e.clientY - b.top;
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onMove, { passive: true });
     window.addEventListener("resize", resize);
 
-    const HEAD = 13;
+    const HEAD = phone ? 9 : 13;
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -57,7 +62,7 @@ export function Dandelions({ anchor }: { anchor: React.RefObject<HTMLElement | n
       t += dt;
       ctx.clearRect(0, 0, W, H);
       const night = document.documentElement.dataset.theme === "dark";
-      const line = anchor.current?.getBoundingClientRect().top ?? -1;
+      const line = H; // the canvas stands on the footer line
       const wind = 30 + Math.sin(t * 0.3) * 18;
 
       if (line > -100 && line < H + 100) {
@@ -103,7 +108,7 @@ export function Dandelions({ anchor }: { anchor: React.RefObject<HTMLElement | n
               flying.push({
                 x: sx, y: sy,
                 vx: Math.cos(a) * rand(15, 45) + wind * 0.6, vy: Math.sin(a) * rand(10, 30) - rand(20, 45),
-                rot: a, spin: rand(-1.5, 1.5), life: 0, max: rand(6, 11), size: rand(0.85, 1.15),
+                rot: a, spin: rand(-1.5, 1.5), life: 0, max: rand(3.5, 6.5), size: rand(0.85, 1.15),
               });
             }
             c.seeds = [];
@@ -144,7 +149,7 @@ export function Dandelions({ anchor }: { anchor: React.RefObject<HTMLElement | n
         f.y += f.vy * dt;
         f.rot += f.spin * dt;
         const alpha = Math.min(1, f.life * 3) * Math.max(0, 1 - f.life / f.max);
-        if (alpha <= 0 || f.y < -20 || f.x > W + 20) { flying.splice(i, 1); continue; }
+        if (alpha <= 0 || f.y < 0 || f.x > W + 20) { flying.splice(i, 1); continue; }
         // the seed hangs below its parachute
         const up = -Math.PI / 2 + Math.sin(f.rot) * 0.3;
         const px = f.x + Math.cos(up) * 6 * f.size, py = f.y + Math.sin(up) * 6 * f.size;
@@ -170,9 +175,10 @@ export function Dandelions({ anchor }: { anchor: React.RefObject<HTMLElement | n
       window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("resize", resize);
     };
-  }, [anchor]);
+  }, []);
 
-  return <canvas ref={ref} aria-hidden="true" style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", pointerEvents: "none", zIndex: 31 }} />;
+  // Stands on the footer line and reaches a little way up; seeds fly and fade within it.
+  return <canvas ref={ref} aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: "360px", pointerEvents: "none", zIndex: 3 }} />;
 }
 
 /** A pappus: a fan of fine white filaments spreading from the tip of the stalk. */

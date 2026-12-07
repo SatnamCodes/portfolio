@@ -5,12 +5,12 @@ type S = [number, number, number, string?]; // x, y (0–1 within the figure), m
 
 const BLUE = "#cddcff", WHITE = "#f4f6ff", GOLD = "#fff1cf", ORANGE = "#ffc58a", RED = "#ff9a7a";
 
-type Fig = { name: string; at: [number, number]; size: number; stars: S[]; lines: number[][] };
+type Fig = { name: string; at: [number, number]; size: number; stars: S[]; lines: number[][]; m?: [number, number, number] };
 /** A figure turned by `deg` about its middle, so it sits in the sky at an angle like a real one. */
-function tilt(name: string, at: [number, number], size: number, deg: number, stars: S[], lines: number[][]): Fig {
+function tilt(name: string, at: [number, number], size: number, deg: number, stars: S[], lines: number[][], m?: [number, number, number]): Fig {
   const c = Math.cos((deg * Math.PI) / 180), s = Math.sin((deg * Math.PI) / 180);
   return {
-    name, at, size, lines,
+    name, at, size, lines, m,
     stars: stars.map(([x, y, m, col]) => {
       const u = x - 0.3, v = y - 0.5;
       return [0.3 + u * c - v * s, 0.5 + u * s + v * c, m, col] as S;
@@ -20,7 +20,7 @@ function tilt(name: string, at: [number, number], size: number, deg: number, sta
 const SKY: Fig[] = [
   {
     name: "Orion",
-    at: [70, 330], size: 140,
+    at: [70, 330], size: 140, m: [18, 430, 78],
     stars: [
       [0.08, 0.05, 1, ORANGE], [0.62, 0.1, 0.75, BLUE], [0.36, -0.12, 0.4, BLUE], [0.24, 0.5, 0.65, BLUE],
       [0.32, 0.47, 0.7, BLUE], [0.41, 0.44, 0.62, BLUE], [0.14, 0.95, 0.65, BLUE], [0.7, 0.9, 1, BLUE],
@@ -29,7 +29,7 @@ const SKY: Fig[] = [
   },
   {
     name: "Big Dipper",
-    at: [600, 60], size: 210,
+    at: [600, 60], size: 210, m: [190, 770, 120],
     stars: [
       [0.92, 0.05, 0.8, ORANGE], [0.93, 0.36, 0.72, WHITE], [0.66, 0.46, 0.65, WHITE], [0.63, 0.2, 0.45, WHITE],
       [0.44, 0.15, 0.82, WHITE], [0.26, 0.11, 0.75, WHITE], [0.04, 0.26, 0.8, BLUE],
@@ -38,7 +38,7 @@ const SKY: Fig[] = [
   },
   {
     name: "Cassiopeia",
-    at: [330, 40], size: 130,
+    at: [330, 40], size: 130, m: [215, 58, 70],
     stars: [[0, 0.32, 0.62, WHITE], [0.24, 0, 0.75, ORANGE], [0.46, 0.36, 0.72, WHITE], [0.7, 0.12, 0.6, WHITE], [0.98, 0.34, 0.55, BLUE]],
     lines: [[0, 1, 2, 3, 4]],
   },
@@ -71,12 +71,12 @@ const SKY: Fig[] = [
     lines: [[0, 2, 3], [1, 4, 5], [0, 1]],
   },
   // Three more, tilted and apart, drawn in their turn like the rest.
-  tilt("K", [790, 140], 62, -11, [[0, 0, 0.87, WHITE], [0, 1, 0.75, BLUE], [0.03, 0.5, 0.67, GOLD], [0.56, -0.03, 0.80, WHITE], [0.6, 1, 0.91, BLUE]], [[0, 2, 1], [3, 2, 4]]),
+  tilt("K", [790, 140], 62, -11, [[0, 0, 0.87, WHITE], [0, 1, 0.75, BLUE], [0.03, 0.5, 0.67, GOLD], [0.56, -0.03, 0.80, WHITE], [0.6, 1, 0.91, BLUE]], [[0, 2, 1], [3, 2, 4]], [312, 165, 34]),
   tilt("G", [905, 330], 58, 9, [
     [0.56, 0.12, 0.70, WHITE], [0.28, 0, 0.85, GOLD], [0.05, 0.18, 0.67, WHITE], [0, 0.5, 0.80, BLUE], [0.1, 0.85, 0.65, WHITE],
     [0.31, 1, 0.87, ORANGE], [0.53, 0.88, 0.65, WHITE], [0.58, 0.6, 0.73, WHITE], [0.33, 0.6, 0.63, BLUE],
-  ], [[0, 1, 2, 3, 4, 5, 6, 7, 8]]),
-  tilt("N", [745, 430], 64, -17, [[0, 1, 0.80, BLUE], [0.02, 0, 0.87, WHITE], [0.56, 0.98, 0.70, GOLD], [0.58, 0, 0.83, WHITE]], [[0, 1, 2, 3]]),
+  ], [[0, 1, 2, 3, 4, 5, 6, 7, 8]], [330, 545, 32]),
+  tilt("N", [745, 430], 64, -17, [[0, 1, 0.80, BLUE], [0.02, 0, 0.87, WHITE], [0.56, 0.98, 0.70, GOLD], [0.58, 0, 0.83, WHITE]], [[0, 1, 2, 3]], [36, 690, 34]),
 ];
 
 function rng(seed: number) {
@@ -94,21 +94,25 @@ const FIELD = Array.from({ length: 110 }, () => ({
 
 const CYCLE = 48; // seconds for every figure to have had its turn
 
-export function NightSky({ className, lineClass, starClass }: { className?: string; lineClass?: string; starClass?: string }) {
+const FIELD_M = Array.from({ length: 70 }, () => ({ x: r() * 400, y: r() * 860, m: Math.pow(r(), 4) * 0.6 + 0.05, c: TINTS[Math.floor(r() * TINTS.length)], d: r() * 8 }));
+
+export function NightSky({ className, lineClass, starClass, phone = false }: { className?: string; lineClass?: string; starClass?: string; phone?: boolean }) {
+  const figs = phone ? SKY.filter((f) => f.m).map((f) => ({ ...f, at: [f.m![0], f.m![1]] as [number, number], size: f.m![2] })) : SKY;
+  const field = phone ? FIELD_M : FIELD;
   return (
-    <svg className={className} viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className={className} viewBox={phone ? "0 0 400 860" : "0 0 1000 600"} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <radialGradient id="ns-halo">
           <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {FIELD.map((f, i) => (
+      {field.map((f, i) => (
         <circle key={i} className={starClass} cx={f.x} cy={f.y} r={0.3 + f.m * 0.9} fill={f.c} style={{ animationDelay: `${-f.d}s` }} />
       ))}
-      {SKY.map((c, ci) => {
+      {figs.map((c, ci) => {
         const pts = c.stars.map(([x, y]) => [c.at[0] + x * c.size, c.at[1] + y * c.size] as const);
-        const delay = (ci / SKY.length) * CYCLE;
+        const delay = (ci / figs.length) * CYCLE;
         return (
           <g key={c.name}>
             {c.lines.map((l, li) => (
@@ -122,7 +126,7 @@ export function NightSky({ className, lineClass, starClass }: { className?: stri
             ))}
             {c.stars.map(([, , m, col], k) => {
               const [x, y] = pts[k];
-              const rad = 0.6 + m * 1.5;
+              const rad = phone ? 0.45 + m * 1.1 : 0.6 + m * 1.5;
               return (
                 <g key={k}>
                   {m > 0.45 && <circle cx={x} cy={y} r={rad * 4} fill="url(#ns-halo)" opacity={m * 0.7} />}

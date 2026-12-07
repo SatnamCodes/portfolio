@@ -43,7 +43,8 @@ export default function TracesPage() {
           imageGallery("/traces", photos),
         ]}
       />
-      <NightSky className={sky.night} lineClass={sky.figure} starClass={sky.twinkle} />
+      <NightSky className={`${sky.night} ${sky.desk}`} lineClass={sky.figure} starClass={sky.twinkle} />
+      <NightSky phone className={`${sky.night} ${sky.mob}`} lineClass={sky.figure} starClass={sky.twinkle} />
       <div className={s.page}>
         <SectionIntro title="Traces" meta="Things witnessed" />
         {photos.length === 0 ? (

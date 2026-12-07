@@ -92,3 +92,11 @@ html[data-theme="dark"] .night { display: block; }
 }
 .sky[data-lit] .kgn { animation: none; stroke-dashoffset: 0; opacity: 0.95; }
 @media (prefers-reduced-motion: reduce) { .kgn { animation: none; opacity: 0.6; stroke-dashoffset: 0; } }
+
+/* Phones get their own sky: a few small figures placed around the text, not a zoomed slice. */
+html[data-theme="dark"] .mob { display: none; }
+@media (max-width: 47.99rem) {
+  html[data-theme="dark"] .desk { display: none; }
+  html[data-theme="dark"] .mob { display: block; }
+  .mob .figure { stroke-width: 0.8; }
+}
