@@ -1,0 +1,143 @@
+// The real sky behind Traces at night: a field of faint stars and nine constellations in their true
+// shapes and colours. One at a time their figures are drawn in, held, and let go.
+
+type S = [number, number, number, string?]; // x, y (0–1 within the figure), magnitude 0–1, colour
+
+const BLUE = "#cddcff", WHITE = "#f4f6ff", GOLD = "#fff1cf", ORANGE = "#ffc58a", RED = "#ff9a7a";
+
+const SKY: { name: string; at: [number, number]; size: number; stars: S[]; lines: number[][] }[] = [
+  {
+    name: "Orion",
+    at: [70, 330], size: 140,
+    stars: [
+      [0.08, 0.05, 1, ORANGE], [0.62, 0.1, 0.75, BLUE], [0.36, -0.12, 0.4, BLUE], [0.24, 0.5, 0.65, BLUE],
+      [0.32, 0.47, 0.7, BLUE], [0.41, 0.44, 0.62, BLUE], [0.14, 0.95, 0.65, BLUE], [0.7, 0.9, 1, BLUE],
+    ],
+    lines: [[0, 2, 1], [0, 3], [1, 5], [3, 4, 5], [3, 6], [5, 7]],
+  },
+  {
+    name: "Big Dipper",
+    at: [600, 60], size: 210,
+    stars: [
+      [0.92, 0.05, 0.8, ORANGE], [0.93, 0.36, 0.72, WHITE], [0.66, 0.46, 0.65, WHITE], [0.63, 0.2, 0.45, WHITE],
+      [0.44, 0.15, 0.82, WHITE], [0.26, 0.11, 0.75, WHITE], [0.04, 0.26, 0.8, BLUE],
+    ],
+    lines: [[0, 1, 2, 3, 0], [3, 4, 5, 6]],
+  },
+  {
+    name: "Cassiopeia",
+    at: [330, 40], size: 130,
+    stars: [[0, 0.32, 0.62, WHITE], [0.24, 0, 0.75, ORANGE], [0.46, 0.36, 0.72, WHITE], [0.7, 0.12, 0.6, WHITE], [0.98, 0.34, 0.55, BLUE]],
+    lines: [[0, 1, 2, 3, 4]],
+  },
+  {
+    name: "Cygnus",
+    at: [880, 280], size: 160,
+    stars: [
+      [0.5, 0, 0.95, WHITE], [0.5, 0.36, 0.72, GOLD], [0.52, 0.98, 0.6, ORANGE], [0.12, 0.26, 0.55, WHITE],
+      [0.88, 0.48, 0.62, ORANGE], [0.3, 0.32, 0.35, WHITE], [0.7, 0.42, 0.35, WHITE],
+    ],
+    lines: [[0, 1, 2], [3, 5, 1, 6, 4]],
+  },
+  {
+    name: "Leo",
+    at: [380, 400], size: 190,
+    stars: [
+      [0.08, 0.9, 0.9, BLUE], [0.14, 0.55, 0.75, ORANGE], [0.06, 0.36, 0.45, WHITE], [0.16, 0.16, 0.5, GOLD], [0.3, 0.1, 0.4, WHITE],
+      [0.36, 0.62, 0.42, WHITE], [0.66, 0.46, 0.62, WHITE], [0.64, 0.76, 0.55, WHITE], [0.96, 0.68, 0.75, WHITE],
+    ],
+    lines: [[0, 5, 1, 2, 3, 4], [1, 6, 8, 7, 5], [6, 7]],
+  },
+  {
+    name: "Scorpius",
+    at: [130, 40], size: 170,
+    stars: [
+      [0.02, 0.05, 0.5, BLUE], [0.08, 0.2, 0.65, BLUE], [0.04, 0.38, 0.5, BLUE], [0.24, 0.3, 0.55, WHITE], [0.36, 0.4, 1, RED],
+      [0.44, 0.5, 0.5, BLUE], [0.48, 0.66, 0.5, WHITE], [0.56, 0.84, 0.55, WHITE], [0.72, 0.96, 0.55, WHITE],
+      [0.9, 0.9, 0.62, BLUE], [0.98, 0.76, 0.75, BLUE],
+    ],
+    lines: [[0, 1, 2], [1, 3, 4, 5, 6, 7, 8, 9, 10]],
+  },
+  {
+    name: "Lyra",
+    at: [840, 470], size: 80,
+    stars: [[0.3, 0, 1, BLUE], [0.48, 0.36, 0.45, WHITE], [0.34, 0.62, 0.5, WHITE], [0.62, 1, 0.55, BLUE], [0.82, 0.72, 0.45, WHITE]],
+    lines: [[0, 1], [1, 2, 3, 4, 1]],
+  },
+  {
+    name: "Crux",
+    at: [620, 420], size: 90,
+    stars: [[0.5, 0, 0.7, RED], [0.46, 1, 0.95, BLUE], [0, 0.46, 0.8, BLUE], [0.86, 0.56, 0.55, WHITE]],
+    lines: [[0, 1], [2, 3]],
+  },
+  {
+    name: "Gemini",
+    at: [880, 40], size: 150,
+    stars: [
+      [0.14, 0.02, 0.85, WHITE], [0.38, 0, 0.92, ORANGE], [0.12, 0.5, 0.45, WHITE], [0.06, 0.96, 0.55, WHITE],
+      [0.42, 0.44, 0.45, WHITE], [0.58, 0.82, 0.6, WHITE],
+    ],
+    lines: [[0, 2, 3], [1, 4, 5], [0, 1]],
+  },
+];
+
+function rng(seed: number) {
+  return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+}
+const r = rng(2026);
+const TINTS = [BLUE, WHITE, WHITE, GOLD, ORANGE];
+const FIELD = Array.from({ length: 260 }, () => ({
+  x: r() * 1000,
+  y: r() * 600,
+  m: Math.pow(r(), 4) * 0.7 + 0.05,
+  c: TINTS[Math.floor(r() * TINTS.length)],
+  d: r() * 8,
+}));
+
+const CYCLE = 54; // seconds for every figure to have had its turn
+
+export function NightSky({ className, lineClass, starClass }: { className?: string; lineClass?: string; starClass?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="ns-halo">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {FIELD.map((f, i) => (
+        <circle key={i} className={starClass} cx={f.x} cy={f.y} r={0.35 + f.m * 1.3} fill={f.c} style={{ animationDelay: `${-f.d}s` }} />
+      ))}
+      {SKY.map((c, ci) => {
+        const pts = c.stars.map(([x, y]) => [c.at[0] + x * c.size, c.at[1] + y * c.size] as const);
+        const delay = (ci / SKY.length) * CYCLE;
+        return (
+          <g key={c.name}>
+            {c.lines.map((l, li) => (
+              <polyline
+                key={li}
+                className={lineClass}
+                points={l.map((k) => pts[k].join(",")).join(" ")}
+                pathLength={1}
+                style={{ animationDelay: `${delay + li * 0.6}s`, animationDuration: `${CYCLE}s` }}
+              />
+            ))}
+            {c.stars.map(([, , m, col], k) => {
+              const [x, y] = pts[k];
+              const rad = 0.6 + m * 1.9;
+              return (
+                <g key={k}>
+                  {m > 0.55 && <circle cx={x} cy={y} r={rad * 4.5} fill="url(#ns-halo)" opacity={m * 0.75} />}
+                  {m > 0.85 && (
+                    <path d={`M${x - rad * 6} ${y}H${x + rad * 6}M${x} ${y - rad * 6}V${y + rad * 6}`} stroke={col ?? WHITE} strokeWidth="0.4" opacity="0.6" />
+                  )}
+                  <circle cx={x} cy={y} r={rad} fill={col ?? WHITE} />
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

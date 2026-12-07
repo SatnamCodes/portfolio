@@ -6,6 +6,8 @@ import { Page } from "@/components/Page";
 import { EmptyState, SectionIntro } from "@/components/SectionIntro";
 import { Leader } from "@/components/traces/Leader";
 import { Constellation } from "@/components/traces/Constellation";
+import { NightSky } from "@/components/traces/NightSky";
+import sky from "@/components/traces/Constellation.module.css";
 import { Reels } from "@/components/traces/Reels";
 import { formatDate } from "@/lib/content";
 import { getPhotos } from "@/lib/traces";
@@ -42,6 +44,7 @@ export default function TracesPage() {
           imageGallery("/traces", photos),
         ]}
       />
+      <NightSky className={sky.night} lineClass={sky.figure} starClass={sky.twinkle} />
       <div className={s.page}>
         <SectionIntro title="Traces" meta="Things witnessed" />
         <Constellation />

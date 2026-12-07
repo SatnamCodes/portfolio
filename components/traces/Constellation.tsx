@@ -19,7 +19,11 @@ const W = 420, H = 150, HORIZON = 136;
 // Three figures, stars only at their corners, nudged off a perfect grid like real asterisms.
 const FIG: { at: P; s: number; pts: P[]; lines: number[][] }[] = [
   { at: [96, 18], s: 10, pts: [[0, 0], [0, 6], [0.1, 3.1], [3, -0.2], [3.2, 6.1]], lines: [[0, 2, 1], [3, 2, 4]] },
-  { at: [152, 26], s: 10, pts: [[0, 0], [1.8, -0.15], [3.5, 0.1], [1.7, 6]], lines: [[0, 1, 2], [1, 3]] },
+  {
+    at: [150, 18], s: 10,
+    pts: [[3.3, 0.8], [1.8, 0], [0.4, 1], [-0.1, 3], [0.5, 5.1], [1.8, 6], [3.1, 5.3], [3.4, 3.7], [2, 3.7]],
+    lines: [[0, 1, 2, 3, 4, 5, 6, 7, 8]],
+  },
   { at: [208, 16], s: 10, pts: [[0, 6.1], [0.1, 0], [3, 5.9], [3.1, -0.1]], lines: [[0, 1, 2, 3]] },
 ];
 const jr = rng(97);
@@ -137,7 +141,8 @@ export function Constellation() {
 
         <g className={s.lines}>
           {figLines.map((l, i) => (
-            <polyline key={i} points={l.map((p) => p.join(",")).join(" ")} pathLength={1} />
+            // Same rhythm as the rest of the sky: drawn in, held, let go, with its own turn.
+            <polyline key={i} className={s.figure} points={l.map((p) => p.join(",")).join(" ")} pathLength={1} style={{ animationDuration: "54s", animationDelay: `${27 + i * 0.6}s` }} />
           ))}
         </g>
         {figStars.map((p, i) => (

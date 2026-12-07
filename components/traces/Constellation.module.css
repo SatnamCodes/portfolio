@@ -20,18 +20,7 @@ html[data-theme="dark"] .sky { display: block; }
 }
 .field { opacity: 0.9; }
 
-.lines polyline {
-  fill: none;
-  stroke: #9fb3d9;
-  stroke-width: 0.45;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-  transition: stroke-dashoffset 2.4s ease, opacity 1.2s ease;
-}
-.sky[data-lit] .lines polyline { stroke-dashoffset: 0; opacity: 0.7; }
+.sky[data-lit] .figure { animation: none; stroke-dashoffset: 0; opacity: 0.7; transition: opacity 1.2s ease; }
 .sky[data-lit] .fig { animation: none; opacity: 1; }
 
 @media (max-width: 47.99rem) {
@@ -40,4 +29,43 @@ html[data-theme="dark"] .sky { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .fig, .field { animation: none; }
   .lines polyline { transition: opacity 0.6s ease; }
+}
+
+/* ---- The whole sky behind Traces, at night ------------------------------------------------- */
+.night {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+html[data-theme="dark"] .night { display: block; }
+.twinkle { animation: twinkle 6s ease-in-out infinite; }
+/* Each figure's lines: drawn in, held, then let go, once per cycle. */
+.figure {
+  fill: none;
+  stroke: #9fb3d9;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation-name: chart;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+@keyframes chart {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  3% { opacity: 0.6; }
+  9% { stroke-dashoffset: 0; opacity: 0.6; }
+  17% { stroke-dashoffset: 0; opacity: 0.6; }
+  23% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twinkle { animation: none; }
+  .figure { animation: none; opacity: 0.35; stroke-dashoffset: 0; }
 }
