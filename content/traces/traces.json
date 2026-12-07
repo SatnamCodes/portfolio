@@ -10,6 +10,302 @@
       "caption": "Half a moon, in burnished copper dressed"
     },
     {
+      "id": "golden-half-moon",
+      "src": "/traces/photos/golden-half-moon.jpg",
+      "width": 1080,
+      "height": 1080,
+      "alt": "A golden half moon on a black sky, craters crisp along its shadowed edge.",
+      "caption": "Half a lamp of honey, hung up for the shy"
+    },
+    {
+      "id": "harvest-full-moon",
+      "src": "/traces/photos/harvest-full-moon.jpg",
+      "width": 1080,
+      "height": 1080,
+      "alt": "A full moon glowing deep orange, its grey seas faint on the warm disc.",
+      "caption": "The moon came up as warm as bread"
+    },
+    {
+      "id": "full-moon-silver",
+      "src": "/traces/photos/full-moon-silver.jpg",
+      "width": 1080,
+      "height": 1080,
+      "alt": "A bright full moon in silver and grey, every crater and sea in view.",
+      "caption": "The whole round moon, and not a word to spare"
+    },
+    {
+      "id": "pleiades",
+      "src": "/traces/photos/pleiades.jpg",
+      "width": 430,
+      "height": 430,
+      "alt": "The Pleiades: a small bright cluster of blue-white stars on a black sky.",
+      "caption": "Seven sisters, whispering in a huddle"
+    },
+    {
+      "id": "star-trails",
+      "src": "/traces/photos/star-trails.jpg",
+      "width": 1080,
+      "height": 1350,
+      "alt": "Star trails curving across a deep blue night sky above the top of a tree.",
+      "caption": "The stars went walking while I slept",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "59% 83%"
+      }
+    },
+    {
+      "id": "half-moon-rising",
+      "src": "/traces/photos/half-moon-rising.jpg",
+      "width": 1080,
+      "height": 1080,
+      "alt": "A half moon low on a black sky, its lit edge bright and cratered.",
+      "caption": "The moon peeps up, half shy, half bold"
+    },
+    {
+      "id": "bird-on-the-gate",
+      "src": "/traces/photos/bird-on-the-gate.jpg",
+      "width": 1080,
+      "height": 1080,
+      "alt": "A small grey bird perched on a curled iron gate against an evening sky.",
+      "caption": "A little bird keeps watch upon the gate"
+    },
+    {
+      "id": "two-daisies",
+      "src": "/traces/photos/two-daisies.jpg",
+      "width": 1080,
+      "height": 1350,
+      "alt": "Two white daisies with yellow hearts among dark green leaves.",
+      "caption": "Two daisies, keeping each other company",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "43% 45%"
+      }
+    },
+    {
+      "id": "bird-in-the-eyepiece",
+      "src": "/traces/photos/bird-in-the-eyepiece.jpg",
+      "width": 1080,
+      "height": 1350,
+      "alt": "A small green bird on a wire, seen in the round field of a telescope eyepiece.",
+      "caption": "A green bird in the telescope's round eye",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "48% 47%"
+      }
+    },
+    {
+      "id": "thin-crescent",
+      "src": "/traces/photos/thin-crescent.jpg",
+      "width": 1080,
+      "height": 1079,
+      "alt": "A very thin crescent moon curving on a black sky.",
+      "caption": "A fingernail of moon, so thin it almost isn't"
+    },
+    {
+      "id": "violet-lightning",
+      "src": "/traces/photos/violet-lightning.jpg",
+      "width": 1080,
+      "height": 1350,
+      "alt": "Forked lightning splitting a purple night sky over the rooftops.",
+      "caption": "The sky writes in a sudden, violet hand",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "59% 54%"
+      }
+    },
+    {
+      "id": "red-gerbera",
+      "src": "/traces/photos/red-gerbera.jpg",
+      "width": 1080,
+      "height": 1350,
+      "alt": "A red-orange gerbera daisy open among shadowed leaves.",
+      "caption": "One red flower, singing to the shade",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "43% 70%"
+      }
+    },
+    {
+      "id": "marigold",
+      "src": "/traces/photos/marigold.jpg",
+      "width": 1080,
+      "height": 1350,
+      "alt": "A bright orange marigold, its petals packed in tight ruffles.",
+      "caption": "A marigold, all sunshine and no fuss",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "53% 45%"
+      }
+    },
+    {
+      "id": "folded-rose",
+      "src": "/traces/photos/folded-rose.jpg",
+      "width": 1080,
+      "height": 1350,
+      "alt": "A deep red rose in close-up, its petals curled tightly inward.",
+      "caption": "A rose that kept its letters folded in",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "67% 49%"
+      }
+    },
+    {
+      "id": "lovebirds-on-the-wire-reel",
+      "src": "/traces/video/lovebirds-on-the-wire-reel.jpg",
+      "video": "/traces/video/lovebirds-on-the-wire-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video of two small birds on a wire, leaning together and apart against a peach sunset.",
+      "caption": "Two lovebirds on a wire, and the evening blushing",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "49% 48%"
+      }
+    },
+    {
+      "id": "pigeon-in-the-eyepiece-reel",
+      "src": "/traces/video/pigeon-in-the-eyepiece-reel.jpg",
+      "video": "/traces/video/pigeon-in-the-eyepiece-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video through a telescope eyepiece of a pigeon on a rooftop ledge against a white sky, flying off.",
+      "caption": "Through the eyepiece, a pigeon minds his roof",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "47% 49%"
+      }
+    },
+    {
+      "id": "moons-i-kept-reel",
+      "src": "/traces/video/moons-i-kept-reel.jpg",
+      "video": "/traces/video/moons-i-kept-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video of many moons in turn: shadowed, grey, blue-tinted, eclipse red and full.",
+      "caption": "Every moon I kept, the red one too",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "48% 54%"
+      }
+    },
+    {
+      "id": "pigeon-on-the-sun-reel",
+      "src": "/traces/video/pigeon-on-the-sun-reel.jpg",
+      "video": "/traces/video/pigeon-on-the-sun-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video of a huge orange sun with a pigeon silhouetted on a post across its lower edge.",
+      "caption": "A pigeon perched upon the setting sun",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "51% 46%"
+      }
+    },
+    {
+      "id": "clouds-on-fire-reel",
+      "src": "/traces/video/clouds-on-fire-reel.jpg",
+      "video": "/traces/video/clouds-on-fire-reel.mp4",
+      "width": 720,
+      "height": 404,
+      "alt": "A video of sunset clouds lit orange and gold against a darkening blue sky.",
+      "caption": "The clouds caught fire and did not mind",
+      "frame": {
+        "aspect": 1.6,
+        "focus": "48% 47%"
+      }
+    },
+    {
+      "id": "golden-half-moon-reel",
+      "src": "/traces/video/golden-half-moon-reel.jpg",
+      "video": "/traces/video/golden-half-moon-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video of a golden half moon drifting slowly across a dark sky.",
+      "caption": "Half a moon in gold, drifting off to bed",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "50% 49%"
+      }
+    },
+    {
+      "id": "mother-goose-reel",
+      "src": "/traces/video/mother-goose-reel.jpg",
+      "video": "/traces/video/mother-goose-reel.mp4",
+      "width": 720,
+      "height": 406,
+      "alt": "A video of white geese by the water with a cluster of yellow goslings between them.",
+      "caption": "Mother goose, and her small yellow fleet",
+      "frame": {
+        "aspect": 1.6,
+        "focus": "49% 51%"
+      }
+    },
+    {
+      "id": "crater-walk-reel",
+      "src": "/traces/video/crater-walk-reel.jpg",
+      "video": "/traces/video/crater-walk-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A telescope video panning slowly along the moon's terminator, craters deep in shadow.",
+      "caption": "Walking the moon's edge, crater by crater",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "51% 36%"
+      }
+    },
+    {
+      "id": "honey-full-moon-reel",
+      "src": "/traces/video/honey-full-moon-reel.jpg",
+      "video": "/traces/video/honey-full-moon-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video of a warm-toned full moon hanging on a black sky.",
+      "caption": "The moon, round and warm as a kept promise",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "50% 50%"
+      }
+    },
+    {
+      "id": "telescope-looks-up-reel",
+      "src": "/traces/video/telescope-looks-up-reel.jpg",
+      "video": "/traces/video/telescope-looks-up-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video of a small telescope on a tripod, the red sun through it, leaves, and Jupiter as a bright dot.",
+      "caption": "My little telescope, looking for the sky",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "54% 46%"
+      }
+    },
+    {
+      "id": "red-crescent-setting-reel",
+      "src": "/traces/video/red-crescent-setting-reel.jpg",
+      "video": "/traces/video/red-crescent-setting-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video of a thin red crescent moon low in a dark sky, sinking slowly.",
+      "caption": "A red crescent, slipping off to sleep",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "52% 48%"
+      }
+    },
+    {
+      "id": "crescent-rowing-out-reel",
+      "src": "/traces/video/crescent-rowing-out-reel.jpg",
+      "video": "/traces/video/crescent-rowing-out-reel.mp4",
+      "width": 720,
+      "height": 1280,
+      "alt": "A video through a telescope of an orange crescent moon drifting across and out of the round field.",
+      "caption": "The crescent, rowing out of the eyepiece",
+      "frame": {
+        "aspect": 0.8,
+        "focus": "49% 51%"
+      }
+    },
+    {
       "id": "jupiter-galilean-moons-reel",
       "src": "/traces/video/jupiter-galilean-moons-reel.jpg",
       "video": "/traces/video/jupiter-galilean-moons-reel.mp4",
