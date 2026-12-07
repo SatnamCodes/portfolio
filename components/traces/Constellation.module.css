@@ -35,10 +35,12 @@ html[data-theme="dark"] .sky { display: block; }
 .night {
   display: none;
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
-  height: 100vh;
+  height: 200vh;
   z-index: 0;
+  will-change: transform;
   pointer-events: none;
 }
 html[data-theme="dark"] .night { display: block; }

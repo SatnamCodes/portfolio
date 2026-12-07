@@ -176,7 +176,7 @@ export function Oaks3D({ className }: { className?: string }) {
     const phone = window.innerWidth < 640;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 2 : 2.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.AgXToneMapping;
     renderer.shadowMap.enabled = true;
@@ -341,6 +341,7 @@ export function Oaks3D({ className }: { className?: string }) {
     const resize = () => {
       const w = cv.clientWidth, h = cv.clientHeight;
       if (!w || !h) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 2 : 2.5)); // re-sharpen after zoom
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
       // keep all four trees in frame whatever the width

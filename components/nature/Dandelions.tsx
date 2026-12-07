@@ -28,7 +28,7 @@ export function Dandelions() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let W = 0, H = 0, dpr = 1;
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
       W = cv.clientWidth;
       H = cv.clientHeight;
       cv.width = W * dpr;

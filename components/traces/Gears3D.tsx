@@ -227,7 +227,7 @@ export function Gears3D({ drive, className }: { drive: { current: number }; clas
     const cv = ref.current;
     if (!cv) return;
     const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
@@ -306,6 +306,7 @@ export function Gears3D({ drive, className }: { drive: { current: number }; clas
     const resize = () => {
       const w = cv.clientWidth, h = cv.clientHeight;
       if (!w || !h) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3)); // re-sharpen after zoom
       renderer.setSize(w, h, false);
       // Fit the box exactly, whatever the CSS size.
       const dist = cam.position.length();
