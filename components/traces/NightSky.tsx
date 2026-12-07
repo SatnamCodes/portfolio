@@ -71,12 +71,12 @@ const SKY: Fig[] = [
     lines: [[0, 2, 3], [1, 4, 5], [0, 1]],
   },
   // Three more, tilted and apart, drawn in their turn like the rest.
-  tilt("K", [790, 140], 62, -11, [[0, 0, 0.62, WHITE], [0, 1, 0.5, BLUE], [0.03, 0.5, 0.42, GOLD], [0.56, -0.03, 0.55, WHITE], [0.6, 1, 0.66, BLUE]], [[0, 2, 1], [3, 2, 4]]),
+  tilt("K", [790, 140], 62, -11, [[0, 0, 0.87, WHITE], [0, 1, 0.75, BLUE], [0.03, 0.5, 0.67, GOLD], [0.56, -0.03, 0.80, WHITE], [0.6, 1, 0.91, BLUE]], [[0, 2, 1], [3, 2, 4]]),
   tilt("G", [905, 330], 58, 9, [
-    [0.56, 0.12, 0.45, WHITE], [0.28, 0, 0.6, GOLD], [0.05, 0.18, 0.42, WHITE], [0, 0.5, 0.55, BLUE], [0.1, 0.85, 0.4, WHITE],
-    [0.31, 1, 0.62, ORANGE], [0.53, 0.88, 0.4, WHITE], [0.58, 0.6, 0.48, WHITE], [0.33, 0.6, 0.38, BLUE],
+    [0.56, 0.12, 0.70, WHITE], [0.28, 0, 0.85, GOLD], [0.05, 0.18, 0.67, WHITE], [0, 0.5, 0.80, BLUE], [0.1, 0.85, 0.65, WHITE],
+    [0.31, 1, 0.87, ORANGE], [0.53, 0.88, 0.65, WHITE], [0.58, 0.6, 0.73, WHITE], [0.33, 0.6, 0.63, BLUE],
   ], [[0, 1, 2, 3, 4, 5, 6, 7, 8]]),
-  tilt("N", [745, 430], 64, -17, [[0, 1, 0.55, BLUE], [0.02, 0, 0.62, WHITE], [0.56, 0.98, 0.45, GOLD], [0.58, 0, 0.58, WHITE]], [[0, 1, 2, 3]]),
+  tilt("N", [745, 430], 64, -17, [[0, 1, 0.80, BLUE], [0.02, 0, 0.87, WHITE], [0.56, 0.98, 0.70, GOLD], [0.58, 0, 0.83, WHITE]], [[0, 1, 2, 3]]),
 ];
 
 function rng(seed: number) {
@@ -122,11 +122,11 @@ export function NightSky({ className, lineClass, starClass }: { className?: stri
             ))}
             {c.stars.map(([, , m, col], k) => {
               const [x, y] = pts[k];
-              const rad = 0.45 + m * 1.2;
+              const rad = 0.6 + m * 1.5;
               return (
                 <g key={k}>
-                  {m > 0.7 && <circle cx={x} cy={y} r={rad * 3.5} fill="url(#ns-halo)" opacity={m * 0.45} />}
-                  {m > 0.95 && (
+                  {m > 0.45 && <circle cx={x} cy={y} r={rad * 4} fill="url(#ns-halo)" opacity={m * 0.7} />}
+                  {m > 0.8 && (
                     <path d={`M${x - rad * 6} ${y}H${x + rad * 6}M${x} ${y - rad * 6}V${y + rad * 6}`} stroke={col ?? WHITE} strokeWidth="0.4" opacity="0.6" />
                   )}
                   <circle cx={x} cy={y} r={rad} fill={col ?? WHITE} />

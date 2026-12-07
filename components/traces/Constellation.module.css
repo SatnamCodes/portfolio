@@ -46,8 +46,8 @@ html[data-theme="dark"] .night { display: block; }
 /* Each figure's lines: drawn in, held, then let go, once per cycle. */
 .figure {
   fill: none;
-  stroke: #a9bde3;
-  stroke-width: 0.9;
+  stroke: #c4d4f4;
+  stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -59,9 +59,9 @@ html[data-theme="dark"] .night { display: block; }
 }
 @keyframes chart {
   0% { stroke-dashoffset: 1; opacity: 0; }
-  3% { opacity: 0.8; }
-  9% { stroke-dashoffset: 0; opacity: 0.8; }
-  17% { stroke-dashoffset: 0; opacity: 0.8; }
+  3% { opacity: 1; }
+  9% { stroke-dashoffset: 0; opacity: 1; }
+  17% { stroke-dashoffset: 0; opacity: 1; }
   23% { stroke-dashoffset: 0; opacity: 0; }
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
