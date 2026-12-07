@@ -41,8 +41,8 @@ const figLines: P[][] = [];
 // Spectral colours, roughly as stars appear to the eye.
 const TINT = ["#cfdcff", "#e8eeff", "#fffaf0", "#fff1d0", "#ffd9a6"];
 const sr = rng(41);
-const figMag = figStars.map(() => 0.55 + sr() * 0.45);
-const field = Array.from({ length: 120 }, () => {
+const figMag = figStars.map(() => 0.7 + sr() * 0.3);
+const field = Array.from({ length: 50 }, () => {
   const y = sr() * (HORIZON - 30);
   return { p: [sr() * W, y] as P, m: Math.pow(sr(), 3) * 0.6 + 0.08, c: TINT[Math.floor(sr() * TINT.length)], tw: sr() * 6 };
 });
@@ -142,30 +142,13 @@ export function Constellation() {
         <g className={s.lines}>
           {figLines.map((l, i) => (
             // Same rhythm as the rest of the sky: drawn in, held, let go, with its own turn.
-            <polyline key={i} className={s.figure} points={l.map((p) => p.join(",")).join(" ")} pathLength={1} style={{ animationDuration: "54s", animationDelay: `${27 + i * 0.6}s` }} />
+            <polyline key={i} className={s.kgn} points={l.map((p) => p.join(",")).join(" ")} pathLength={1} style={{ animationDelay: `${2 + i * 0.5}s` }} />
           ))}
         </g>
         {figStars.map((p, i) => (
           <Star key={`f${i}`} p={p} m={figMag[i]} c={TINT[(i * 3) % TINT.length]} tw={i * 0.7} fig />
         ))}
 
-        {/* the hill */}
-        <path d={`M232 ${HORIZON + 3} Q260 ${HORIZON - 3} 310 ${HORIZON - 1} T${W - 6} ${HORIZON + 1} Q${W - 2} ${HORIZON + 3} ${W - 8} ${HORIZON + 4}Z`} fill="#0f0c0a" />
-
-        {OAKS.map((oak, i) => (
-          <g key={i}>
-            {/* moonlight catching the top of the crown, then the crown, then the limbs */}
-            <g filter="url(#canopy)" transform="translate(-0.8 -1.2)">
-              {oak.leaves.map((l, k) => <circle key={k} cx={l.c[0]} cy={l.c[1]} r={l.r} fill="#56604c" opacity="0.55" />)}
-            </g>
-            <g filter="url(#canopy)">
-              {oak.leaves.map((l, k) => <circle key={k} cx={l.c[0]} cy={l.c[1]} r={l.r} fill="#141811" />)}
-            </g>
-            {oak.limbs.map((b, k) => (
-              <line key={k} x1={b.a[0]} y1={b.a[1]} x2={b.b[0]} y2={b.b[1]} stroke="#110e0b" strokeWidth={b.w} strokeLinecap="round" />
-            ))}
-          </g>
-        ))}
       </svg>
     </div>
   );

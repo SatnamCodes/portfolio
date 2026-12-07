@@ -86,7 +86,7 @@ function rng(seed: number) {
 }
 const r = rng(2026);
 const TINTS = [BLUE, WHITE, WHITE, GOLD, ORANGE];
-const FIELD = Array.from({ length: 260 }, () => ({
+const FIELD = Array.from({ length: 170 }, () => ({
   x: r() * 1000,
   y: r() * 600,
   m: Math.pow(r(), 4) * 0.7 + 0.05,
@@ -106,7 +106,7 @@ export function NightSky({ className, lineClass, starClass }: { className?: stri
         </radialGradient>
       </defs>
       {FIELD.map((f, i) => (
-        <circle key={i} className={starClass} cx={f.x} cy={f.y} r={0.35 + f.m * 1.3} fill={f.c} style={{ animationDelay: `${-f.d}s` }} />
+        <circle key={i} className={starClass} cx={f.x} cy={f.y} r={0.3 + f.m * 0.9} fill={f.c} style={{ animationDelay: `${-f.d}s` }} />
       ))}
       {SKY.map((c, ci) => {
         const pts = c.stars.map(([x, y]) => [c.at[0] + x * c.size, c.at[1] + y * c.size] as const);
@@ -124,11 +124,11 @@ export function NightSky({ className, lineClass, starClass }: { className?: stri
             ))}
             {c.stars.map(([, , m, col], k) => {
               const [x, y] = pts[k];
-              const rad = 0.6 + m * 1.9;
+              const rad = 0.45 + m * 1.2;
               return (
                 <g key={k}>
-                  {m > 0.55 && <circle cx={x} cy={y} r={rad * 4.5} fill="url(#ns-halo)" opacity={m * 0.75} />}
-                  {m > 0.85 && (
+                  {m > 0.7 && <circle cx={x} cy={y} r={rad * 3.5} fill="url(#ns-halo)" opacity={m * 0.45} />}
+                  {m > 0.95 && (
                     <path d={`M${x - rad * 6} ${y}H${x + rad * 6}M${x} ${y - rad * 6}V${y + rad * 6}`} stroke={col ?? WHITE} strokeWidth="0.4" opacity="0.6" />
                   )}
                   <circle cx={x} cy={y} r={rad} fill={col ?? WHITE} />

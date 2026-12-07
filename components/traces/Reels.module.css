@@ -276,6 +276,9 @@
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  /* Background machinery: smaller, dimmer, quieter than the film. */
+  opacity: 0.38;
+  filter: saturate(0.45) brightness(0.8);
 }
 .strip { z-index: 1; }
 .assembly {
@@ -288,7 +291,7 @@
 /* Positions are for the left side; the right side is its mirror image. */
 .assembly[data-side="left"] { left: -170px; }
 /* Larger, and further out: the film passes in front of it. */
-.assembly[data-side="right"] { right: -60px; transform: translateY(-50%) scale(-0.92, 0.92); transform-origin: 50% 50%; }
+.assembly[data-side="right"] { right: -60px; transform: translateY(-50%) scale(-0.7, 0.7); transform-origin: 50% 50%; }
 .sprocket, .idler, .pinion {
   position: absolute;
   filter: drop-shadow(6px 10px 10px rgba(20, 12, 6, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
@@ -341,6 +344,8 @@
 /* The small trains under each end of the gate. */
 /* The sprocket's top teeth reach up into the film's lower perforations, so the film visibly turns it. */
 .small {
+  scale: 0.82;
+  transform-origin: 50% 0;
   position: absolute;
   top: calc(1.5rem + var(--frame-h) - 22px);
   width: 200px;

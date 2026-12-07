@@ -7,6 +7,9 @@ import { studyScene } from "./sketch/Study";
 import { type Sketch, useSketch } from "./sketch/useSketch";
 import { PageLink } from "./PageLink";
 import { Happie } from "./companions/Happie";
+import { Oaks } from "./nature/Oaks";
+import { Dandelions } from "./nature/Dandelions";
+import { useRef } from "react";
 import s from "./SiteFooter.module.css";
 
 // Sections whose footer carries a small scene standing on the footer's line.
@@ -51,6 +54,7 @@ const SCENES: {
 // contact and résumé. The homepage ends in "The Questions", which carries these links itself.
 export function SiteFooter() {
   const pathname = usePathname();
+  const line = useRef<HTMLDivElement>(null);
   if (pathname === "/") return null;
   const scene = SCENES.find(
     (x) => pathname === x.prefix || (!x.exact && pathname.startsWith(`${x.prefix}/`)),
@@ -66,11 +70,18 @@ export function SiteFooter() {
           label={scene.label}
         />
       )}
+      {/* Old oaks along the bottom of Traces. */}
+      {pathname.startsWith("/traces") && (
+        <figure className={s.scene} data-tall="">
+          <Oaks className={s.oaks} />
+        </figure>
+      )}
       {/* Happie stands on the footer's line on every page. */}
-      <div className={s.ledge} data-side={pathname.startsWith("/shelves") ? "left" : undefined}>
+      <div ref={line} className={s.ledge} data-side={pathname.startsWith("/shelves") ? "left" : undefined}>
         <Happie className={s.happie} />
       </div>
       <FooterLinks className={s.bar} />
+      <Dandelions anchor={line} />
     </footer>
   );
 }

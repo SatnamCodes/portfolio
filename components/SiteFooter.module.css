@@ -70,3 +70,5 @@
 
 /* Where a scene already stands on the right, Happie takes the left. */
 .ledge[data-side="left"] .happie { right: auto; left: 14%; }
+
+.oaks { display: block; width: 100%; height: 100%; }

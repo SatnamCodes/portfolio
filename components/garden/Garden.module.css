@@ -7,3 +7,6 @@
   z-index: 30;
 }
 @media print { .garden { display: none; } }
+
+/* Phones have no margin to grow in: the garden would sit on the text. */
+@media (max-width: 47.99rem) { .garden { display: none; } }

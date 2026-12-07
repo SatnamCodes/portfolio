@@ -178,7 +178,7 @@ export function Garden() {
       nearLeft ? Math.min(Math.max(x, 12), band()) : Math.max(Math.min(x, W - 12), W - band());
 
     function drawDragonfly(f: Fly, sp: number) {
-      const L = 30 * f.size * (scale * 0.5 + 0.55);
+      const L = (W < 640 ? 12 : 19) * f.size;
       const flying = sp > 35;
       ctx!.save();
       ctx!.translate(f.x, f.y);

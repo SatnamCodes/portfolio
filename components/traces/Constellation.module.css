@@ -42,12 +42,12 @@ html[data-theme="dark"] .sky { display: block; }
   pointer-events: none;
 }
 html[data-theme="dark"] .night { display: block; }
-.twinkle { animation: twinkle 6s ease-in-out infinite; }
+.twinkle { animation: twinkle 6s ease-in-out infinite; opacity: 0.45; }
 /* Each figure's lines: drawn in, held, then let go, once per cycle. */
 .figure {
   fill: none;
-  stroke: #9fb3d9;
-  stroke-width: 0.6;
+  stroke: #a9bde3;
+  stroke-width: 0.9;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -59,9 +59,9 @@ html[data-theme="dark"] .night { display: block; }
 }
 @keyframes chart {
   0% { stroke-dashoffset: 1; opacity: 0; }
-  3% { opacity: 0.6; }
-  9% { stroke-dashoffset: 0; opacity: 0.6; }
-  17% { stroke-dashoffset: 0; opacity: 0.6; }
+  3% { opacity: 0.8; }
+  9% { stroke-dashoffset: 0; opacity: 0.8; }
+  17% { stroke-dashoffset: 0; opacity: 0.8; }
   23% { stroke-dashoffset: 0; opacity: 0; }
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
@@ -69,3 +69,26 @@ html[data-theme="dark"] .night { display: block; }
   .twinkle { animation: none; }
   .figure { animation: none; opacity: 0.35; stroke-dashoffset: 0; }
 }
+
+/* KGN keeps its own, quicker rhythm: drawn in, held for half the cycle, let go. */
+.kgn {
+  fill: none;
+  stroke: #c3d2f0;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: kgn 16s ease-in-out infinite;
+}
+@keyframes kgn {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  5% { opacity: 0.9; }
+  20% { stroke-dashoffset: 0; opacity: 0.9; }
+  62% { stroke-dashoffset: 0; opacity: 0.9; }
+  72% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.sky[data-lit] .kgn { animation: none; stroke-dashoffset: 0; opacity: 0.95; }
+@media (prefers-reduced-motion: reduce) { .kgn { animation: none; opacity: 0.6; stroke-dashoffset: 0; } }
