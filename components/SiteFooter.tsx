@@ -7,7 +7,7 @@ import { studyScene } from "./sketch/Study";
 import { type Sketch, useSketch } from "./sketch/useSketch";
 import { PageLink } from "./PageLink";
 import { Happie } from "./companions/Happie";
-import { Oaks } from "./nature/Oaks";
+import { Oaks3D } from "./nature/Oaks3D";
 import { Dandelions } from "./nature/Dandelions";
 import s from "./SiteFooter.module.css";
 
@@ -71,7 +71,7 @@ export function SiteFooter() {
       {/* Old oaks along the bottom of Traces. */}
       {pathname.startsWith("/traces") && (
         <figure className={s.scene} data-tall="">
-          <Oaks className={s.oaks} />
+          <Oaks3D className={s.oaks} />
         </figure>
       )}
       {/* Happie stands on the footer's line on every page. */}
