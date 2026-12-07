@@ -17,41 +17,6 @@ function tilt(name: string, at: [number, number], size: number, deg: number, sta
     }),
   };
 }
-/**
- * A letter drawn the way a star chart would show it if the sky had one: a bright star at each corner
- * and a chain of fainter ones along every stroke, close enough that the shape reads without lines.
- */
-function letter(strokes: [number, number][][], seed: number): [S[], number[][]] {
-  let k = seed * 7919;
-  const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
-  const COL = [WHITE, BLUE, GOLD, WHITE, BLUE];
-  const stars: S[] = [];
-  const lines: number[][] = [];
-  const index = (x: number, y: number, m: number) => {
-    const found = stars.findIndex(([sx, sy]) => Math.hypot(sx - x, sy - y) < 0.06);
-    if (found >= 0) return found;
-    stars.push([x, y, m, COL[stars.length % COL.length]]);
-    return stars.length - 1;
-  };
-  for (const st of strokes) {
-    const line: number[] = [];
-    for (let i = 0; i < st.length - 1; i++) {
-      const [x0, y0] = st[i], [x1, y1] = st[i + 1];
-      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 0.2));
-      for (let j = 0; j < n; j++) {
-        const u = j / n;
-        const corner = j === 0;
-        const jx = corner ? 0 : (rnd() - 0.5) * 0.04, jy = corner ? 0 : (rnd() - 0.5) * 0.04;
-        line.push(index(x0 + (x1 - x0) * u + jx, y0 + (y1 - y0) * u + jy, corner ? 0.78 + rnd() * 0.15 : 0.38 + rnd() * 0.18));
-      }
-    }
-    const [xe, ye] = st[st.length - 1];
-    line.push(index(xe, ye, 0.8 + rnd() * 0.12));
-    lines.push(line);
-  }
-  return [stars, lines];
-}
-
 const SKY: Fig[] = [
   {
     name: "Orion",
@@ -79,7 +44,7 @@ const SKY: Fig[] = [
   },
   {
     name: "Leo",
-    at: [380, 400], size: 190,
+    at: [420, 492], size: 140,
     stars: [
       [0.08, 0.9, 0.9, BLUE], [0.14, 0.55, 0.75, ORANGE], [0.06, 0.36, 0.45, WHITE], [0.16, 0.16, 0.5, GOLD], [0.3, 0.1, 0.4, WHITE],
       [0.36, 0.62, 0.42, WHITE], [0.66, 0.46, 0.62, WHITE], [0.64, 0.76, 0.55, WHITE], [0.96, 0.68, 0.75, WHITE],
@@ -106,9 +71,13 @@ const SKY: Fig[] = [
     lines: [[0, 2, 3], [1, 4, 5], [0, 1]],
   },
   // Three more, tilted and apart, drawn in their turn like the rest.
-  tilt("K", [790, 140], 62, -11, ...letter([[[0, 0], [0, 1]], [[0.58, -0.02], [0.03, 0.5], [0.6, 1]]], 3), [312, 165, 34]),
-  tilt("G", [905, 330], 58, 9, ...letter([[[0.56, 0.12], [0.28, 0], [0.05, 0.18], [0, 0.5], [0.1, 0.85], [0.31, 1], [0.53, 0.88], [0.58, 0.6], [0.33, 0.6]]], 5), [330, 545, 32]),
-  tilt("N", [745, 430], 64, -17, ...letter([[[0, 1], [0.02, 0], [0.56, 0.98], [0.58, 0]]], 7), [36, 690, 34]),
+  tilt("K", [842, 478], 58, -11, [[0, 0, 0.87, WHITE], [0, 1, 0.75, BLUE], [0.03, 0.5, 0.67, GOLD], [0.56, -0.03, 0.8, WHITE], [0.6, 1, 0.91, BLUE]], [[0, 2, 1], [3, 2, 4]], [312, 165, 34]),
+  // G, not C: the open top end is faint, and the bar turning in at the right is two bright stars.
+  tilt("G", [655, 476], 54, 9, [
+    [0.55, 0.14, 0.45, WHITE], [0.28, 0, 0.78, GOLD], [0.04, 0.2, 0.62, WHITE], [0, 0.52, 0.78, BLUE], [0.1, 0.86, 0.6, WHITE],
+    [0.32, 1, 0.85, ORANGE], [0.56, 0.86, 0.6, WHITE], [0.6, 0.58, 0.9, WHITE], [0.3, 0.58, 0.85, BLUE],
+  ], [[0, 1, 2, 3, 4, 5, 6, 7, 8]], [330, 545, 32]),
+  tilt("N", [228, 470], 60, -17, [[0, 1, 0.8, BLUE], [0.02, 0, 0.87, WHITE], [0.56, 0.98, 0.7, GOLD], [0.58, 0, 0.83, WHITE]], [[0, 1, 2, 3]], [36, 690, 34]),
 ];
 
 function rng(seed: number) {
