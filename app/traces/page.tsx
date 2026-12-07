@@ -5,7 +5,6 @@ import { pageMetadata } from "@/lib/seo";
 import { Page } from "@/components/Page";
 import { EmptyState, SectionIntro } from "@/components/SectionIntro";
 import { Leader } from "@/components/traces/Leader";
-import { Constellation } from "@/components/traces/Constellation";
 import { NightSky } from "@/components/traces/NightSky";
 import sky from "@/components/traces/Constellation.module.css";
 import { Reels } from "@/components/traces/Reels";
@@ -47,7 +46,6 @@ export default function TracesPage() {
       <NightSky className={sky.night} lineClass={sky.figure} starClass={sky.twinkle} />
       <div className={s.page}>
         <SectionIntro title="Traces" meta="Things witnessed" />
-        <Constellation />
         {photos.length === 0 ? (
           <EmptyState>No traces yet.</EmptyState>
         ) : (
