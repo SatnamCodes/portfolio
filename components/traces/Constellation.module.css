@@ -1,0 +1,48 @@
+/* Only out at night. */
+.sky {
+  display: none;
+  position: absolute;
+  right: 3%;
+  top: 7.5rem;
+  z-index: 3;
+  padding: 10px;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html[data-theme="dark"] .sky { display: block; }
+
+.star, .dust {
+  fill: #f6efdc;
+  animation: twinkle 4.6s ease-in-out infinite;
+  transition: opacity 1.2s ease, r 1.2s ease;
+}
+.star { opacity: 0.55; }
+.dust { opacity: 0.4; }
+@keyframes twinkle {
+  0%, 100% { fill-opacity: 1; }
+  50% { fill-opacity: 0.35; }
+}
+
+.lines polyline {
+  fill: none;
+  stroke: #e9dcb8;
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 2.4s ease, opacity 1.2s ease;
+}
+.sky[data-lit] .lines polyline { stroke-dashoffset: 0; opacity: 0.55; }
+.sky[data-lit] .star { opacity: 1; filter: drop-shadow(0 0 2px rgba(255, 240, 200, 0.9)); }
+.sky[data-lit] .dust { opacity: 0.22; }
+
+@media (max-width: 47.99rem) {
+  .sky { right: 0; top: 5.2rem; scale: 0.62; transform-origin: 100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star, .dust { animation: none; }
+  .lines polyline { transition: opacity 0.6s ease; }
+}

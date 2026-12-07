@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 import { Page } from "@/components/Page";
 import { EmptyState, SectionIntro } from "@/components/SectionIntro";
 import { Leader } from "@/components/traces/Leader";
+import { Constellation } from "@/components/traces/Constellation";
 import { Reels } from "@/components/traces/Reels";
 import { formatDate } from "@/lib/content";
 import { getPhotos } from "@/lib/traces";
@@ -43,6 +44,7 @@ export default function TracesPage() {
       />
       <div className={s.page}>
         <SectionIntro title="Traces" meta="Things witnessed" />
+        <Constellation />
         {photos.length === 0 ? (
           <EmptyState>No traces yet.</EmptyState>
         ) : (
