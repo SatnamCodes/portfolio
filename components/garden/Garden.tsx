@@ -17,6 +17,40 @@ type Bug = { x: number; y: number; vx: number; vy: number; ox: number; oy: numbe
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
+// Five of the fireflies blink something of their own, slowly, over and over.
+const SIGNALS = [
+  "-.- .. .-. .- -",
+  "- .- .- .--- ---",
+  "-. --- .... -. .. -.. ....",
+  "-- ..- -- -- .- / .--. .- .--. .-",
+  "-- ..- -- -- -.-- / -.. -.. -.--",
+];
+const UNIT = 0.24;
+/** On/off spans (in units) for a signal: dot 1, dash 3, gaps 1 / 3 / 7, then a long rest. */
+function spans(sig: string) {
+  const out: [number, number][] = [];
+  let at = 0;
+  for (const word of sig.split(" / ")) {
+    for (const letter of word.split(" ")) {
+      for (const c of letter) {
+        const len = c === "-" ? 3 : 1;
+        out.push([at, at + len]);
+        at += len + 1;
+      }
+      at += 2;
+    }
+    at += 4;
+  }
+  return { out, total: at + 18 };
+}
+const PATTERNS = SIGNALS.map(spans);
+function signalGlow(k: number, t: number) {
+  const { out, total } = PATTERNS[k];
+  const u = (t / UNIT) % total;
+  for (const [a, b] of out) if (u >= a && u < b) return 1 - Math.pow((u - a) / (b - a) - 0.5, 4) * 4;
+  return 0;
+}
+
 export function Garden() {
   const ref = useRef<HTMLCanvasElement>(null);
   const path = usePathname();
@@ -530,7 +564,8 @@ export function Garden() {
           if (Math.hypot(b.vx, b.vy) > 2) b.head = Math.atan2(b.vy, b.vx);
           // Double-flash pattern; synced after a click.
           const cyc = (t * 0.55 * b.speed + b.phase) % 3;
-          let glow = Math.max(0, Math.sin(Math.min(cyc, 0.5) * 2 * Math.PI)) * (cyc < 0.5 ? 1 : 0)
+          const bi = bugs.indexOf(b);
+          let glow = bi < PATTERNS.length ? signalGlow(bi, t + bi * 3.1) : Math.max(0, Math.sin(Math.min(cyc, 0.5) * 2 * Math.PI)) * (cyc < 0.5 ? 1 : 0)
             + Math.max(0, Math.sin(Math.min(Math.max(cyc - 0.7, 0), 0.5) * 2 * Math.PI)) * (cyc > 0.7 && cyc < 1.2 ? 0.8 : 0);
           if (sync > 0 && Math.hypot(b.x - syncX, b.y - syncY) < 300) glow = Math.max(glow, Math.pow(Math.sin(sync * Math.PI), 2));
           b.flash = glow;
