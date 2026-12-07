@@ -125,7 +125,12 @@ export function NightSky({ className, lineClass, starClass, longClass, phone = f
                 className={phone ? `${lineClass} ${longClass ?? ""}` : lineClass}
                 points={l.map((k) => pts[k].join(",")).join(" ")}
                 pathLength={1}
-                style={{ animationDelay: `${delay + li * 0.6}s`, animationDuration: `${CYCLE}s` }}
+                style={
+                  // K, G and N stay drawn, faintly, so they can always be found; the rest come and go.
+                  ["K", "G", "N"].includes(c.name)
+                    ? { animation: "none", strokeDashoffset: 0, opacity: 0.3 }
+                    : { animationDelay: `${delay + li * 0.6}s`, animationDuration: `${CYCLE}s` }
+                }
               />
             ))}
             {c.stars.map(([, , m, col], k) => {

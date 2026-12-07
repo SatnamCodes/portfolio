@@ -75,7 +75,7 @@ export function SiteFooter() {
         </figure>
       )}
       {/* Happie stands on the footer's line on every page. */}
-      <div className={s.ledge} data-side={pathname.startsWith("/shelves") ? "left" : undefined}>
+      <div className={s.ledge} data-side={pathname.startsWith("/shelves") ? "left" : pathname.startsWith("/traces") ? "gap" : undefined}>
         <Happie className={s.happie} />
         <Dandelions />
       </div>

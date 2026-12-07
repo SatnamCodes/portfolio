@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 
 type Seed = { a: number; len: number }; // angle and stalk length on the head
 type Flying = { x: number; y: number; vx: number; vy: number; rot: number; spin: number; life: number; max: number; size: number };
-type Clock = { fx: number; h: number; lean: number; seeds: Seed[]; bare: number; phase: number };
+type Clock = { fx: number; h: number; lean: number; seeds: Seed[]; bare: number; phase: number; fluff: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -38,8 +38,8 @@ export function Dandelions() {
     resize();
 
     const phone = window.innerWidth < 640;
-    const clocks: Clock[] = (phone ? [0.08, 0.4, 0.66] : [0.07, 0.24, 0.46, 0.61, 0.93]).map((fx) => ({
-      fx, h: rand(48, 70), lean: rand(-0.12, 0.12), seeds: makeSeeds(), bare: 0, phase: rand(0, 6),
+    const clocks: Clock[] = (phone ? [0.08, 0.4, 0.66] : [0.07, 0.24, 0.41, 0.66, 0.93]).map((fx) => ({
+      fx, h: rand(48, 70), lean: rand(-0.12, 0.12), seeds: makeSeeds(), bare: 0, phase: rand(0, 6), fluff: 1,
     }));
     const flying: Flying[] = [];
     const mouse = { x: -999, y: -999 };
@@ -55,6 +55,43 @@ export function Dandelions() {
     window.addEventListener("resize", resize);
 
     const HEAD = phone ? 9 : 13;
+    const REGROW = reduced ? 4 : 18;
+
+    // Grass along the footer line: a sparse meadow edge plus thick tufts around each dandelion,
+    // so the clocks rise out of grass instead of standing on bare paper.
+    type Blade = { x: number; h: number; lean: number; w: number; tone: number; ph: number; front: boolean };
+    let blades: Blade[] = [];
+    const sow = () => {
+      blades = [];
+      const meadow = Math.round(W / (phone ? 6 : 4));
+      for (let i = 0; i < meadow; i++)
+        blades.push({ x: rand(0, W), h: rand(6, 20), lean: rand(-0.25, 0.25), w: rand(1.2, 2.4), tone: Math.random(), ph: rand(0, 6), front: false });
+      for (const c of clocks)
+        for (let i = 0; i < 46; i++) {
+          const d = (Math.random() - 0.5) * (Math.random() * 90);
+          blades.push({ x: c.fx * W + d, h: rand(14, 38) * (1 - Math.abs(d) / 70), lean: rand(-0.35, 0.35) + d * 0.004, w: rand(1.4, 3), tone: Math.random(), ph: rand(0, 6), front: i % 3 === 0 });
+        }
+      blades.sort((a, b) => a.tone - b.tone);
+    };
+    sow();
+    window.addEventListener("resize", sow);
+    const grass = (front: boolean, night: boolean, line: number) => {
+      for (const b of blades) {
+        if (b.front !== front || b.h < 4) continue;
+        // wind sway, plus blades bend away from a cursor brushing through them
+        let bend = b.lean + Math.sin(t * 1.6 + b.ph + b.x * 0.02) * 0.08;
+        const dx = b.x - mouse.x, dy = line - b.h * 0.6 - mouse.y;
+        if (Math.abs(dx) < 40 && Math.abs(dy) < 40) bend += Math.sign(dx || 1) * (1 - Math.abs(dx) / 40) * 0.7;
+        const tx = b.x + Math.sin(bend) * b.h, ty = line - Math.cos(bend) * b.h;
+        const l = night ? 14 + b.tone * 12 : 30 + b.tone * 22;
+        ctx.fillStyle = `hsl(${85 + b.tone * 25} ${night ? 22 : 38}% ${l}%)`;
+        ctx.beginPath();
+        ctx.moveTo(b.x - b.w, line);
+        ctx.quadraticCurveTo(b.x + Math.sin(bend) * b.h * 0.5 - b.w * 0.4, line - b.h * 0.55, tx, ty);
+        ctx.quadraticCurveTo(b.x + Math.sin(bend) * b.h * 0.5 + b.w * 0.4, line - b.h * 0.5, b.x + b.w, line);
+        ctx.fill();
+      }
+    };
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -66,6 +103,7 @@ export function Dandelions() {
       const wind = 30 + Math.sin(t * 0.3) * 18;
 
       if (line > -100 && line < H + 100) {
+        grass(false, night, line);
         for (const c of clocks) {
           const sway = Math.sin(t * 1.1 + c.phase) * 0.05 + c.lean;
           const bx = c.fx * W, by = line;
@@ -96,10 +134,25 @@ export function Dandelions() {
           ctx.arc(hx, hy, 2.6, 0, Math.PI * 2);
           ctx.fill();
 
+          // Revival, the way a real dandelion goes round: the bare stalk withers away, a new green
+          // bud pushes up, opens into a yellow flower, folds shut again, then the closed bud bursts
+          // into a fresh white clock whose seeds unfold outward.
           if (c.bare > 0) {
             c.bare -= dt;
-            if (c.bare <= 0) c.seeds = makeSeeds();
+            const p = 1 - Math.max(0, c.bare) / REGROW; // 0 just blown → 1 ready
+            const bloom = (p - 0.3) / 0.6; // 0..1 across bud → flower → closed
+            if (p < 0.3) {
+              // empty receptacle, fading as the old stalk goes
+            } else if (bloom < 1) {
+              const open = Math.sin(Math.min(1, Math.max(0, bloom)) * Math.PI); // opens then closes
+              flower(ctx, hx, hy, open, Math.min(1, bloom * 4), night);
+            }
+            if (c.bare <= 0) {
+              c.seeds = makeSeeds();
+              c.fluff = 0;
+            }
           }
+          c.fluff = Math.min(1, c.fluff + dt / 1.6);
           // touched: let every seed go
           if (c.seeds.length && Math.hypot(mouse.x - hx, mouse.y - hy) < HEAD + 10) {
             for (const sd of c.seeds) {
@@ -112,19 +165,27 @@ export function Dandelions() {
               });
             }
             c.seeds = [];
-            c.bare = reduced ? 4 : 28;
+            c.bare = REGROW;
           }
           // the clock: seeds radiating out, each a stalk ending in a little white parachute
           if (c.seeds.length) {
             ctx.lineWidth = 0.35;
             for (const sd of c.seeds) {
-              const ex = hx + Math.cos(sd.a) * HEAD * sd.len, ey = hy + Math.sin(sd.a) * HEAD * sd.len * 0.92;
-              ctx.strokeStyle = night ? "rgba(230,232,240,0.55)" : "rgba(255,255,255,0.85)";
+              const k = 0.3 + 0.7 * (1 - Math.pow(1 - c.fluff, 3)); // seeds unfold outward as the clock opens
+              const ex = hx + Math.cos(sd.a) * HEAD * sd.len * k, ey = hy + Math.sin(sd.a) * HEAD * sd.len * 0.92 * k;
+              if (!night) {
+                ctx.strokeStyle = "rgba(110,100,80,0.35)";
+                ctx.beginPath();
+                ctx.moveTo(hx, hy);
+                ctx.lineTo(ex + 0.4, ey + 0.4);
+                ctx.stroke();
+              }
+              ctx.strokeStyle = night ? "rgba(230,232,240,0.7)" : "rgba(255,255,255,0.95)";
               ctx.beginPath();
               ctx.moveTo(hx, hy);
               ctx.lineTo(ex, ey);
               ctx.stroke();
-              parachute(ctx, ex, ey, sd.a, 3.2, night ? 0.5 : 0.8);
+              parachute(ctx, ex, ey, sd.a, 3.2 * k, (night ? 0.5 : 0.8) * c.fluff);
             }
             // a soft bloom so the white head reads against cream paper
             const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, HEAD + 5);
@@ -137,6 +198,7 @@ export function Dandelions() {
             ctx.fill();
           }
         }
+        grass(true, night, line);
       }
 
       // Seeds in the air: carried by the wind, rising on warm air, slowing, turning, fading.
@@ -174,6 +236,7 @@ export function Dandelions() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", sow);
     };
   }, []);
 
@@ -200,4 +263,33 @@ function parachute(ctx: CanvasRenderingContext2D, x: number, y: number, dir: num
     ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
   }
   ctx.stroke();
+}
+
+/** A dandelion flower head: a green bud whose bracts part to show ray florets, `open` 0..1. */
+function flower(ctx: CanvasRenderingContext2D, x: number, y: number, open: number, rise: number, night: boolean) {
+  const r = 4 + open * 6;
+  ctx.save();
+  ctx.globalAlpha = rise;
+  if (open > 0.08) {
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2 + (i % 2) * 0.1;
+      const len = r * (0.8 + (i % 3) * 0.12);
+      ctx.strokeStyle = night ? `rgba(200,180,70,${0.55 * open})` : `rgba(246,${190 + (i % 3) * 15},30,${open})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len * 0.85);
+      ctx.stroke();
+    }
+    ctx.fillStyle = night ? "rgba(190,160,50,0.7)" : "#e9a915";
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // green bracts cupping the head (a tight bud when closed)
+  ctx.fillStyle = night ? "#34452c" : "#5f8a3a";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2 + open * 2, 3 + open * 1.5, 5.5 - open * 2.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }

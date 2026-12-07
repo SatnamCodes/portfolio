@@ -19,8 +19,9 @@ export function Happie({ className }: { className?: string }) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       t += dt;
-      look += (want - look) * Math.min(1, dt * 3);
-      g.setAttribute("transform", `rotate(${(Math.sin(t * 0.9) * 2.2 + look * 7).toFixed(2)} 60 118)`);
+      look += (want - look) * Math.min(1, Math.max(0, dt) * 3);
+      if (!Number.isFinite(look)) look = 0;
+      g.setAttribute("transform", `rotate(${Math.max(-10, Math.min(10, Math.sin(t * 0.9) * 2.2 + look * 7)).toFixed(2)} 60 118)`);
       raf = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
