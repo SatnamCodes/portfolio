@@ -16,7 +16,7 @@ import {
 } from "@/lib/reel-physics";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Viewer, type GalleryPhoto } from "./Gallery";
-import { Gear } from "./Gear";
+import { Gears3D } from "./Gears3D";
 import { Overgrowth } from "./Overgrowth";
 import { CaterpillarRider } from "./CaterpillarRider";
 import s from "./Reels.module.css";
@@ -138,6 +138,8 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
   const n = photos.length;
   const stage = useRef<HTMLDivElement>(null);
   const gears = useRef<{ el: SVGGElement | null; r: number; dir: 1 | -1 }[]>([]);
+  // How far the film has run, for the 3D drive to read.
+  const drive = useRef(0);
   const gear = (k: number, r: number, dir: 1 | -1) => (el: SVGGElement | null) => {
     gears.current[k] = { el, r, dir };
   };
@@ -259,6 +261,7 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
     const render = () => {
       const f = st.film;
       // The gears are driven by the film: each turns by distance / its own radius.
+      drive.current = st.lead.x;
       for (const g of gears.current) {
         if (!g?.el) continue;
         const deg = ((st.lead.x / g.r) * 180) / Math.PI * g.dir;
@@ -452,13 +455,7 @@ export function Reels({ photos, lead }: { photos: GalleryPhoto[]; lead?: React.R
               under each end of the gate a small sprocket train. All of it turns with the film. */}
           <div className={s.drive} aria-hidden="true">
             <div className={s.assembly} data-side="right">
-              <span className={s.mount} />
-              <Gear ref={gear(0, 150, 1)} id="sp0" teeth={36} r={150} metal="steel" rust={0.65} className={s.sprocket} />
-              <Gear ref={gear(1, 96, -1)} id="id0" teeth={24} r={96} metal="brass" rust={0.45} className={s.idler} />
-              <Gear ref={gear(2, 54, 1)} id="pn0" teeth={14} r={54} metal="steel" rust={0.8} className={s.pinion} />
-              <span className={s.axle} data-at="sprocket" />
-              <span className={s.axle} data-at="idler" />
-              <span className={s.axle} data-at="pinion" />
+              <Gears3D drive={drive} className={s.gears3d} />
               <Overgrowth className={s.overgrowth} />
             </div>
           </div>
